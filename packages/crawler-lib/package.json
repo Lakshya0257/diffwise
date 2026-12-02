@@ -1,0 +1,28 @@
+{
+  "name": "crawler-lib",
+  "version": "1.0.0",
+  "description": "Safe, polite HTTP fetching for page monitoring",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc --noEmit && tsup",
+    "clean": "rimraf dist",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "ipaddr.js": "^2.2.0",
+    "robots-parser": "^3.0.1",
+    "undici": "^7.10.0",
+    "utils": "workspace:*"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": ["dist"]
+}
