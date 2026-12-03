@@ -1,0 +1,28 @@
+{
+  "name": "change-lib",
+  "version": "1.0.0",
+  "description": "Block extraction, diffing, noise learning and change-rate scheduling",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc --noEmit && tsup",
+    "clean": "rimraf dist",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tripwire/types": "workspace:*",
+    "cheerio": "^1.1.0",
+    "domhandler": "^5.0.3",
+    "utils": "workspace:*"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": ["dist"]
+}
