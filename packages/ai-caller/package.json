@@ -1,0 +1,28 @@
+{
+  "name": "ai-caller",
+  "version": "1.0.0",
+  "description": "Claude calls for goal compilation and change judging",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc --noEmit && tsup",
+    "clean": "rimraf dist",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@tripwire/types": "workspace:*",
+    "utils": "workspace:*",
+    "zod": "^4.1.9"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": ["dist"]
+}
