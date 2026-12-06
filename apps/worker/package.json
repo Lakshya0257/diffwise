@@ -1,0 +1,27 @@
+{
+  "name": "worker",
+  "version": "1.0.0",
+  "description": "Tripwire check and webhook delivery workers",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc --noEmit && tsup",
+    "start": "node dist/index.js",
+    "clean": "rimraf dist",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tripwire/types": "workspace:*",
+    "ai-caller": "workspace:*",
+    "change-lib": "workspace:*",
+    "crawler-lib": "workspace:*",
+    "dotenv": "^17.2.0",
+    "pg": "^8.16.0",
+    "postgres-lib": "workspace:*",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^0.3.24",
+    "utils": "workspace:*",
+    "zod": "^4.1.9"
+  }
+}

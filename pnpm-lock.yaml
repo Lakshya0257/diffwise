@@ -27,6 +27,42 @@ importers:
         specifier: ^3.2.0
         version: 3.2.7(@types/node@22.20.7)(tsx@4.23.15)
 
+  apps/worker:
+    dependencies:
+      '@tripwire/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      ai-caller:
+        specifier: workspace:*
+        version: link:../../packages/ai-caller
+      change-lib:
+        specifier: workspace:*
+        version: link:../../packages/change-lib
+      crawler-lib:
+        specifier: workspace:*
+        version: link:../../packages/crawler-lib
+      dotenv:
+        specifier: ^17.2.0
+        version: 17.4.2
+      pg:
+        specifier: ^8.16.0
+        version: 8.23.1
+      postgres-lib:
+        specifier: workspace:*
+        version: link:../../packages/postgres-lib
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      typeorm:
+        specifier: ^0.3.24
+        version: 0.3.31(pg@8.23.1)
+      utils:
+        specifier: workspace:*
+        version: link:../../packages/utils
+      zod:
+        specifier: ^4.1.9
+        version: 4.6.7
+
   packages/ai-caller:
     dependencies:
       '@anthropic-ai/sdk':
@@ -897,6 +933,10 @@ packages:
 
   dotenv@16.6.1:
     resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
+    engines: {node: '>=12'}
+
+  dotenv@17.4.2:
+    resolution: {integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==}
     engines: {node: '>=12'}
 
   dunder-proto@1.0.1:
@@ -2419,6 +2459,8 @@ snapshots:
       domhandler: 5.0.3
 
   dotenv@16.6.1: {}
+
+  dotenv@17.4.2: {}
 
   dunder-proto@1.0.1:
     dependencies:
