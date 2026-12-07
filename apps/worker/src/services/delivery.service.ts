@@ -1,8 +1,8 @@
-import { Delivery, pgService } from "postgres-lib";
+import { Delivery, pgService, rowsOf } from "postgres-lib";
 import { logger, signWebhook, WEBHOOK_SIGNATURE_HEADER, withJitter } from "utils";
 import { workerConfig } from "@/config";
 import { httpClient } from "@/config/http";
-import { rowsOf } from "@/utils/query-rows";
+
 import { monitorService } from "./monitor.service";
 import { statsService } from "./stats.service";
 

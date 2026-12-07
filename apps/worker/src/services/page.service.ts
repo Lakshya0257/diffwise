@@ -1,6 +1,6 @@
-import { Page, pgService } from "postgres-lib";
+import { Page, pgService, rowsOf } from "postgres-lib";
 import type { QueryDeepPartialEntity } from "typeorm/query-builder/QueryPartialEntity";
-import { rowsOf } from "@/utils/query-rows";
+
 
 export const pageService = () => {
   const getRepository = () => pgService.createServiceLib(Page);
