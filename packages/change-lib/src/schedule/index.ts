@@ -3,6 +3,7 @@ import type { ChangeObservation } from "@tripwire/types";
 export interface ChangeRateOptions {
   decay: number;
   priorIntervalSec: number;
+  priorWeight: number;
   minRate: number;
   maxRate: number;
 }
@@ -15,6 +16,7 @@ export interface IntervalBounds {
 export const DEFAULT_CHANGE_RATE_OPTIONS: ChangeRateOptions = {
   decay: 0.97,
   priorIntervalSec: 86_400,
+  priorWeight: 0.05,
   minRate: 1e-9,
   maxRate: 1,
 };
@@ -36,8 +38,8 @@ const weighted = (observations: readonly ChangeObservation[], options: ChangeRat
       changed: entry.changed,
       weight: options.decay ** (recent.length - 1 - index),
     }));
-  list.push({ intervalSec: options.priorIntervalSec, changed: true, weight: 1 });
-  list.push({ intervalSec: options.priorIntervalSec, changed: false, weight: 1 });
+  list.push({ intervalSec: options.priorIntervalSec, changed: true, weight: options.priorWeight });
+  list.push({ intervalSec: options.priorIntervalSec, changed: false, weight: options.priorWeight });
   return list;
 };
 
