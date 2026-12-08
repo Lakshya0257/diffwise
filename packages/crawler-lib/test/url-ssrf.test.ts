@@ -25,8 +25,16 @@ describe("ssrf guard", () => {
 
   it("blocks private ip literals unless allowed", async () => {
     expect(() => assertIpLiteralAllowed("169.254.169.254", false)).toThrow();
-    expect(() => assertIpLiteralAllowed("169.254.169.254", true)).not.toThrow();
     await expect(assertPublicHost("127.0.0.1", false)).rejects.toThrow();
     await expect(assertPublicHost("[::1]", false)).rejects.toThrow();
+  });
+});
+
+describe("private network mode", () => {
+  it("still blocks link-local metadata and unspecified addresses", async () => {
+    expect(() => assertIpLiteralAllowed("169.254.169.254", true)).toThrow();
+    expect(() => assertIpLiteralAllowed("0.0.0.0", true)).toThrow();
+    expect(() => assertIpLiteralAllowed("127.0.0.1", true)).not.toThrow();
+    await expect(assertPublicHost("10.1.2.3", true)).resolves.toBeUndefined();
   });
 });
