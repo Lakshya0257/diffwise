@@ -27,6 +27,11 @@ describe("extractBlocks", () => {
     expect(a?.hash).toBe(b?.hash);
   });
 
+  it("carries the full heading path", () => {
+    const blocks = extractBlocks("<body><h2>Pricing</h2><h3>Pro</h3><p>$49</p><h3>Team</h3><p>$99</p><h2>FAQ</h2><p>Question</p></body>");
+    expect(blocks.map((block) => block.heading)).toEqual([null, "Pricing", "Pricing › Pro", "Pricing", "Pricing › Team", null, "FAQ"]);
+  });
+
   it("respects the block limit", () => {
     const html = `<body>${Array.from({ length: 50 }, (_, i) => `<p>row ${i}</p>`).join("")}</body>`;
     expect(extractBlocks(html, { maxBlocks: 10 })).toHaveLength(10);

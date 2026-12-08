@@ -27,6 +27,7 @@ const INLINE_TAGS = new Set([
 ]);
 
 const NOISE_ATTRIBUTE = /(cookie|consent|gdpr|onetrust|newsletter-popup|advert|ad-slot|sponsored|intercom|chat-widget)/i;
+const MAX_HEADING_PATH = 400;
 const UNSTABLE_TOKEN = /(\d{2,}|^(css|sc|jsx|svelte|emotion|chakra|tw|astro|_)[-_]|__[a-z0-9]{5,}$)/i;
 
 const isElement = (node: AnyNode): node is Element => node.type === "tag" || node.type === "script" || node.type === "style";
@@ -71,16 +72,20 @@ export const extractBlocks = (html: string, options: ExtractOptions = {}): Block
   const maxPathDepth = options.maxPathDepth ?? 6;
   const $ = load(html);
   const blocks: Block[] = [];
-  let currentHeading: string | null = null;
+  const headingStack: Array<{ level: number; text: string }> = [];
+  const headingPath = (): string | null =>
+    headingStack.length ? headingStack.map((entry) => entry.text).join(" › ").slice(0, MAX_HEADING_PATH) : null;
 
-  const emit = (kind: BlockKind, rawText: string, path: string[]): void => {
+  const emit = (kind: BlockKind, rawText: string, path: string[], level = 0): void => {
     if (blocks.length >= maxBlocks) return;
     const text = normalizeText(rawText).slice(0, maxBlockLength);
     if (text.length < 2) return;
     const key = path.slice(-maxPathDepth).join(">");
-    const heading = kind === "heading" ? null : currentHeading;
-    blocks.push({ key, kind, heading, text, hash: shortHash(`${kind}|${maskVolatileTokens(text)}`) });
-    if (kind === "heading") currentHeading = text.slice(0, 160);
+    if (kind === "heading" && level > 0) {
+      while (headingStack.length && (headingStack[headingStack.length - 1] as { level: number }).level >= level) headingStack.pop();
+    }
+    blocks.push({ key, kind, heading: headingPath(), text, hash: shortHash(`${kind}|${maskVolatileTokens(text)}`) });
+    if (kind === "heading" && level > 0) headingStack.push({ level, text: text.slice(0, 160) });
   };
 
   const walkChildren = (element: Element, path: string[]): void => {
@@ -106,7 +111,8 @@ export const extractBlocks = (html: string, options: ExtractOptions = {}): Block
     const path = [...parentPath, segmentFor(element)];
     const kind = BLOCK_TAGS[element.name];
     if (kind) {
-      emit(kind, textOf(element), path);
+      const level = kind === "heading" ? Number(element.name.slice(1)) : 0;
+      emit(kind, textOf(element), path, level);
       return;
     }
     walkChildren(element, path);
@@ -114,7 +120,6 @@ export const extractBlocks = (html: string, options: ExtractOptions = {}): Block
 
   const title = $("head > title").first().text();
   if (title) emit("heading", title, ["title"]);
-  currentHeading = null;
   const body = $("body").get(0) ?? $.root().get(0);
   if (body && isElement(body)) walkChildren(body, ["body"]);
   else if (body) for (const child of (body as unknown as { children: AnyNode[] }).children) if (isElement(child) && !shouldSkip(child)) visit(child, []);
