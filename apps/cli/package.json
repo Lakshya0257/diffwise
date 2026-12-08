@@ -1,0 +1,48 @@
+{
+  "name": "tripwire",
+  "version": "0.1.0",
+  "description": "Watch any web page for changes that matter, from your terminal or your AI agent. No server or database needed.",
+  "license": "MIT",
+  "bin": {
+    "tripwire": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": ["dist"],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "keywords": ["monitoring", "change-detection", "ai-agents", "mcp", "web", "llm"],
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc --noEmit && tsup",
+    "start": "node dist/index.js",
+    "clean": "rimraf dist",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.45",
+    "@ai-sdk/deepseek": "^3.0.36",
+    "@ai-sdk/google": "^4.0.57",
+    "@ai-sdk/openai": "^4.0.51",
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "ai": "^7.0.113",
+    "cheerio": "^1.1.0",
+    "dotenv": "^17.2.0",
+    "domhandler": "^5.0.3",
+    "ipaddr.js": "^2.2.0",
+    "pino": "^9.7.0",
+    "robots-parser": "^3.0.1",
+    "undici": "^7.10.0",
+    "zod": "^4.1.9"
+  },
+  "devDependencies": {
+    "@tripwire/types": "workspace:*",
+    "ai-caller": "workspace:*",
+    "change-lib": "workspace:*",
+    "crawler-lib": "workspace:*",
+    "engine": "workspace:*",
+    "mcp-tools": "workspace:*",
+    "utils": "workspace:*"
+  }
+}
