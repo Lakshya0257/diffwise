@@ -2,7 +2,6 @@ import type { Response } from "express";
 import responseLib from "response-lib";
 import { asyncHandler } from "utils";
 import type { CreateMonitorDto, UpdateMonitorDto } from "@/dto/monitor.dto";
-import { toMonitorView } from "@/mappers/monitor.mapper";
 import { eventService } from "@/services/event.service";
 import { monitorService } from "@/services/monitor.service";
 import { decodeCursor, isUuid, parseLimit } from "@/utils/pagination";
@@ -40,9 +39,9 @@ export const monitorControllers = () => {
   const getMonitor = asyncHandler(async (req, res) => {
     const id = req.params.id;
     if (!isUuid(id)) return void responseLib.sendResponse(res, null, "Monitor not found", 404);
-    const monitor = await monitorService().getMonitor(accountOf(res), id);
+    const monitor = await monitorService().getMonitorView(accountOf(res), id);
     if (!monitor) return void responseLib.sendResponse(res, null, "Monitor not found", 404);
-    return void responseLib.sendResponse(res, toMonitorView(monitor), null, 200);
+    return void responseLib.sendResponse(res, monitor, null, 200);
   });
 
   const updateMonitor = asyncHandler(async (req, res) => {

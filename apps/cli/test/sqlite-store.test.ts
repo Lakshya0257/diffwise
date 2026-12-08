@@ -77,9 +77,10 @@ describe("SqliteStore", () => {
     const store = new SqliteStore(":memory:");
     await store.incrementStats([["checks", 3], ["changed", 1]]);
     await store.incrementStats([["checks", 2]]);
-    expect(store.funnelRows(1).sort((a, b) => a.metric.localeCompare(b.metric))).toEqual([
-      { metric: "changed", total: 1 },
-      { metric: "checks", total: 5 },
+    const day = new Date().toISOString().slice(0, 10);
+    expect(store.statRows(day).sort((a, b) => a.metric.localeCompare(b.metric))).toEqual([
+      { day, metric: "changed", total: 1 },
+      { day, metric: "checks", total: 5 },
     ]);
     await store.putVerdict("k", { relevant: true, confidence: 1, importance: "high", summary: "s" });
     expect((await store.getVerdict("k"))?.summary).toBe("s");

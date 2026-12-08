@@ -4,11 +4,22 @@ import type { FunnelSnapshot } from "./stats";
 
 export type MonitorStatus = "active" | "paused" | "deleted";
 
+export interface MonitorSpecView {
+  keywords: string[];
+  patterns: string[];
+  sections: string[];
+}
+
 export interface MonitorView {
   id: string;
   url: string;
   goal: string;
   mode: "any" | "targeted";
+  spec: MonitorSpecView;
+  eventCount: number;
+  lastEventAt: string | null;
+  meanChangeIntervalSec: number | null;
+  lastError: string | null;
   status: MonitorStatus;
   webhookUrl: string | null;
   maxIntervalSec: number | null;
@@ -39,9 +50,18 @@ export interface CursorPage<T> {
   nextCursor: string | null;
 }
 
+export interface DailyPoint {
+  day: string;
+  checks: number;
+  changes: number;
+  modelCalls: number;
+  alerts: number;
+}
+
 export interface StatsView {
   days: number;
   funnel: FunnelSnapshot;
+  series: DailyPoint[];
   llmCostUsd: number;
   llmCallRate: number;
 }

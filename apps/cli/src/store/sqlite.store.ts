@@ -21,6 +21,9 @@ export interface LocalMonitor extends MonitorRecord {
   lastCheckedAt: Date | null;
   nextCheckAt: Date | null;
   lastError: string | null;
+  eventCount: number;
+  lastEventAt: Date | null;
+  changeRate: number | null;
 }
 
 export interface NewLocalMonitor {
@@ -71,6 +74,9 @@ const toMonitor = (row: Row): LocalMonitor => ({
   lastCheckedAt: date(row.last_checked_at),
   nextCheckAt: date(row.next_check_at),
   lastError: str(row.last_error),
+  eventCount: num(row.event_count) ?? 0,
+  lastEventAt: date(row.last_event_at),
+  changeRate: num(row.change_rate),
 });
 
 const toEvent = (row: Row): EventRecord & { seq: number } => ({
@@ -123,7 +129,9 @@ const encode = (value: unknown): SQLInputValue => {
 };
 
 const MONITOR_SELECT = `
-  select m.*, p.url, p.last_checked_at, p.next_check_at, p.last_error
+  select m.*, p.url, p.last_checked_at, p.next_check_at, p.last_error, p.change_rate,
+    (select count(*) from events e where e.monitor_id = m.id) as event_count,
+    (select max(detected_at) from events e where e.monitor_id = m.id) as last_event_at
   from monitors m join pages p on p.id = m.page_id`;
 
 export class SqliteStore implements EngineStore {
@@ -337,10 +345,9 @@ export class SqliteStore implements EngineStore {
     return num(row.seq) ?? 0;
   }
 
-  funnelRows(days: number): Array<{ metric: string; total: number }> {
-    const since = new Date(Date.now() - (days - 1) * 86_400_000).toISOString().slice(0, 10);
-    const rows = this.db.prepare("select metric, sum(value) as total from stats where day >= ? group by metric").all(since) as Row[];
-    return rows.map((row) => ({ metric: String(row.metric), total: num(row.total) ?? 0 }));
+  statRows(since: string): Array<{ day: string; metric: string; total: number }> {
+    const rows = this.db.prepare("select day, metric, sum(value) as total from stats where day >= ? group by day, metric").all(since) as Row[];
+    return rows.map((row) => ({ day: String(row.day), metric: String(row.metric), total: num(row.total) ?? 0 }));
   }
 
   private refreshMaxInterval(pageId: string): void {

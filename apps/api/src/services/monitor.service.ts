@@ -1,13 +1,13 @@
 import { compileGoal } from "ai-caller";
 import type { CursorPage, MonitorView } from "@tripwire/types";
 import { assertPublicHost, normalizeUrl } from "crawler-lib";
-import { Monitor, pgService } from "postgres-lib";
+import { ChangeEvent, Monitor, pgService } from "postgres-lib";
 import { Not } from "typeorm";
 import { BlockedDestinationError, InvalidUrlError, logger, randomToken, sha256Hex } from "utils";
 import { apiConfig } from "@/config";
 import dataSource from "@/config/database";
 import type { CreateMonitorDto } from "@/dto/monitor.dto";
-import { toCreatedMonitorView, toMonitorView } from "@/mappers/monitor.mapper";
+import { type MonitorActivity, toCreatedMonitorView, toMonitorView } from "@/mappers/monitor.mapper";
 import { type Cursor, encodeCursor } from "@/utils/pagination";
 import { ServiceError } from "@/utils/service-error";
 import { pageService } from "./page.service";
@@ -27,6 +27,26 @@ const resolveUrl = async (raw: string, field: string): Promise<URL> => {
 export const monitorService = () => {
   const getRepository = () => pgService.createServiceLib(Monitor);
   const pages = pageService();
+
+  const getActivity = async (ids: string[]): Promise<Map<string, MonitorActivity>> => {
+    if (ids.length === 0) return new Map();
+    const rows = await pgService
+      .createServiceLib(ChangeEvent)
+      .createQueryBuilder("event")
+      .select("event.monitorId", "monitorId")
+      .addSelect("count(*)::int", "eventCount")
+      .addSelect("max(event.detectedAt)", "lastEventAt")
+      .where("event.monitorId in (:...ids)", { ids })
+      .groupBy("event.monitorId")
+      .getRawMany<{ monitorId: string; eventCount: number; lastEventAt: Date | null }>();
+    return new Map(rows.map((row) => [row.monitorId, { eventCount: Number(row.eventCount), lastEventAt: row.lastEventAt }]));
+  };
+
+  const getMonitorView = async (accountId: string, id: string): Promise<MonitorView | null> => {
+    const monitor = await getMonitor(accountId, id);
+    if (!monitor) return null;
+    return toMonitorView(monitor, (await getActivity([monitor.id])).get(monitor.id));
+  };
 
   const getMonitor = async (accountId: string, id: string): Promise<Monitor | null> =>
     getRepository().findOne({ where: { id, accountId, status: Not("deleted") }, relations: { page: true } });
@@ -89,8 +109,9 @@ export const monitorService = () => {
     const rows = await query.getMany();
     const items = rows.slice(0, limit);
     const last = items[items.length - 1];
+    const activity = await getActivity(items.map((item) => item.id));
     return {
-      items: items.map(toMonitorView),
+      items: items.map((item) => toMonitorView(item, activity.get(item.id))),
       nextCursor: rows.length > limit && last ? encodeCursor(last.createdAt, last.id) : null,
     };
   };
@@ -114,11 +135,10 @@ export const monitorService = () => {
   const updateStatus = async (accountId: string, id: string, status: "active" | "paused"): Promise<MonitorView | null> => {
     const updated = await transition(accountId, id, status);
     if (!updated) return null;
-    const monitor = await getMonitor(accountId, id);
-    return monitor ? toMonitorView(monitor) : null;
+    return getMonitorView(accountId, id);
   };
 
   const deleteMonitor = async (accountId: string, id: string): Promise<boolean> => transition(accountId, id, "deleted");
 
-  return { getMonitor, createMonitor, listMonitors, updateStatus, deleteMonitor };
+  return { getMonitor, getMonitorView, createMonitor, listMonitors, updateStatus, deleteMonitor };
 };

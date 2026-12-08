@@ -1,7 +1,7 @@
 import type { ChangeEventView, CreatedMonitorView, CursorPage, MonitorView, StatsView } from "@tripwire/types";
 import { compileGoal } from "ai-caller";
 import { assertPublicHost, normalizeUrl } from "crawler-lib";
-import { toStatsView } from "engine";
+import { statsWindowStart, toStatsView } from "engine";
 import type { CreateMonitorInput, TripwireBackend } from "mcp-tools";
 import { randomToken, sha256Hex } from "utils";
 import type { CliSettings } from "@/config";
@@ -21,6 +21,11 @@ export const toMonitorView = (monitor: LocalMonitor): MonitorView => ({
   url: monitor.url,
   goal: monitor.goal,
   mode: monitor.goalSpec.mode,
+  spec: { keywords: monitor.goalSpec.keywords, patterns: monitor.goalSpec.patterns, sections: monitor.goalSpec.sections },
+  eventCount: monitor.eventCount,
+  lastEventAt: monitor.lastEventAt?.toISOString() ?? null,
+  meanChangeIntervalSec: monitor.changeRate ? Math.round(1 / monitor.changeRate) : null,
+  lastError: monitor.lastError,
   status: monitor.status,
   webhookUrl: monitor.webhookUrl,
   maxIntervalSec: monitor.maxIntervalSec,
@@ -100,7 +105,7 @@ export class LocalBackend implements TripwireBackend {
   }
 
   async getFunnel(days = 7): Promise<StatsView> {
-    return toStatsView(days, this.store.funnelRows(days));
+    return toStatsView(days, this.store.statRows(statsWindowStart(days)));
   }
 
   resolveMonitor(idOrPrefix: string): LocalMonitor {
