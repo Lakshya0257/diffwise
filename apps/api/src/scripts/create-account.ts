@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { config } from "postgres-lib";
-import { configureDatabase } from "@/config/database";
+import dataSource from "@/config/database";
 import { accountService } from "@/services/account.service";
 
 const readName = (): string => {
@@ -12,7 +12,7 @@ const readName = (): string => {
 
 const run = async (): Promise<void> => {
   const name = readName();
-  await configureDatabase();
+  await config.connectPostgreSQL(dataSource);
   const { account, apiKey } = await accountService().createAccountWithKey(name);
   process.stdout.write(`${JSON.stringify({ accountId: account.id, apiKey: apiKey.key }, null, 2)}\n`);
   await config.disconnectDatabase();
