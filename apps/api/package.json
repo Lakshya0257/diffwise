@@ -27,7 +27,8 @@
     "response-lib": "workspace:*",
     "typeorm": "^0.3.24",
     "utils": "workspace:*",
-    "zod": "^4.1.9"
+    "zod": "^4.1.9",
+    "engine": "workspace:*"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",

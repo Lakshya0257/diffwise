@@ -1,31 +1,26 @@
+import { createEngine, FunnelRecorder } from "engine";
 import { config } from "postgres-lib";
 import { logger } from "utils";
-import { workerConfig } from "./config";
+import { engineConfig } from "./config";
 import { configureDatabase } from "./config/database";
-import { httpClient } from "./config/http";
-import { statsService } from "./services/stats.service";
-import { verdictCacheService } from "./services/verdict-cache.service";
-import { createCheckWorker } from "./workers/check.worker";
+import { deliveryHttpClient } from "./config/http";
+import { createPostgresStore } from "./store/postgres.store";
 import { createDeliveryWorker } from "./workers/delivery.worker";
-
-const VERDICT_CACHE_TTL_DAYS = 30;
-const MAINTENANCE_INTERVAL_MS = 60 * 60 * 1000;
 
 const start = async (): Promise<void> => {
   await configureDatabase();
-  logger.info({ llm: workerConfig.llm.enabled, concurrency: workerConfig.checks.concurrency }, "worker started");
+  const store = createPostgresStore();
+  const engine = createEngine({ store, config: engineConfig, logger });
+  const deliveryStats = new FunnelRecorder(store);
+  const deliveries = createDeliveryWorker(deliveryStats);
 
-  const checks = createCheckWorker();
-  const deliveries = createDeliveryWorker();
-  checks.start();
+  engine.start();
   deliveries.start();
-
-  const flushStats = () => statsService().flush().catch((error: unknown) => logger.error({ err: error }, "stats flush failed"));
-  const statsTimer = setInterval(flushStats, workerConfig.stats.flushIntervalMs);
-  const maintenanceTimer = setInterval(
-    () => verdictCacheService().pruneOlderThan(VERDICT_CACHE_TTL_DAYS).catch((error: unknown) => logger.error({ err: error }, "cache prune failed")),
-    MAINTENANCE_INTERVAL_MS,
+  const statsTimer = setInterval(
+    () => deliveryStats.flush().catch((error: unknown) => logger.error({ err: error }, "delivery stats flush failed")),
+    engineConfig.stats.flushIntervalMs,
   );
+  logger.info({ llm: engineConfig.llm.enabled, concurrency: engineConfig.checks.concurrency }, "worker started");
 
   let stopping = false;
   const shutdown = async (signal: string): Promise<void> => {
@@ -35,10 +30,9 @@ const start = async (): Promise<void> => {
     const forceExit = setTimeout(() => process.exit(1), 60_000);
     forceExit.unref();
     clearInterval(statsTimer);
-    clearInterval(maintenanceTimer);
-    await Promise.allSettled([checks.stop(), deliveries.stop()]);
-    await flushStats();
-    await httpClient.close();
+    await Promise.allSettled([engine.stop(), deliveries.stop()]);
+    await deliveryStats.flush().catch(() => undefined);
+    await deliveryHttpClient.close();
     await config.disconnectDatabase();
     process.exit(0);
   };

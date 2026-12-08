@@ -1,5 +1,6 @@
 import { parseModelRef, parsePricingEnv, setModelPricing } from "ai-caller";
 import dotenv from "dotenv";
+import { resolveEngineConfig } from "engine";
 import { z } from "zod";
 
 dotenv.config({ quiet: true });
@@ -47,9 +48,7 @@ parseModelRef(env.JUDGE_MODEL);
 parseModelRef(env.ESCALATION_MODEL);
 setModelPricing(parsePricingEnv(env.LLM_PRICING));
 
-export const workerConfig = {
-  env: env.NODE_ENV,
-  database: { url: env.DATABASE_URL, poolSize: env.DATABASE_POOL_SIZE },
+export const engineConfig = resolveEngineConfig({
   llm: {
     enabled: env.LLM_ENABLED,
     judgeModel: env.JUDGE_MODEL,
@@ -71,16 +70,20 @@ export const workerConfig = {
     failureLimit: env.PAGE_FAILURE_LIMIT,
   },
   schedule: {
-    minIntervalSec: Math.min(env.SCHEDULE_MIN_INTERVAL_SEC, env.SCHEDULE_MAX_INTERVAL_SEC),
+    minIntervalSec: env.SCHEDULE_MIN_INTERVAL_SEC,
     maxIntervalSec: env.SCHEDULE_MAX_INTERVAL_SEC,
     targetChangeProbability: env.SCHEDULE_TARGET_CHANGE_PROBABILITY,
   },
+  stats: { flushIntervalMs: env.STATS_FLUSH_INTERVAL_MS },
+});
+
+export const workerConfig = {
+  env: env.NODE_ENV,
+  database: { url: env.DATABASE_URL, poolSize: env.DATABASE_POOL_SIZE },
   delivery: {
     concurrency: env.DELIVERY_CONCURRENCY,
     maxAttempts: env.DELIVERY_MAX_ATTEMPTS,
     timeoutMs: env.DELIVERY_TIMEOUT_MS,
+    pollIntervalMs: env.WORKER_POLL_INTERVAL_MS,
   },
-  stats: { flushIntervalMs: env.STATS_FLUSH_INTERVAL_MS },
 } as const;
-
-export type WorkerConfig = typeof workerConfig;

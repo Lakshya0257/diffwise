@@ -1,14 +1,18 @@
+import { type FunnelRecorder, PollLoop } from "engine";
 import type { Delivery } from "postgres-lib";
+import { logger } from "utils";
 import { workerConfig } from "@/config";
 import { deliveryService } from "@/services/delivery.service";
-import { PollLoop } from "./poll-loop";
 
-export const createDeliveryWorker = (): PollLoop<Delivery> =>
-  new PollLoop<Delivery>({
+export const createDeliveryWorker = (stats: FunnelRecorder): PollLoop<Delivery> => {
+  const deliveries = deliveryService(stats);
+  return new PollLoop<Delivery>({
     name: "deliveries",
     concurrency: workerConfig.delivery.concurrency,
-    pollIntervalMs: workerConfig.checks.pollIntervalMs,
-    claim: (limit) => deliveryService().claimDue(limit),
-    handle: (delivery) => deliveryService().send(delivery),
+    pollIntervalMs: workerConfig.delivery.pollIntervalMs,
+    claim: (limit) => deliveries.claimDue(limit),
+    handle: (delivery) => deliveries.send(delivery),
     describe: (delivery) => ({ deliveryId: delivery.id }),
+    logger,
   });
+};

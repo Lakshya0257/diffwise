@@ -1,18 +1,16 @@
+import type { FunnelRecorder } from "engine";
 import { Delivery, pgService, rowsOf } from "postgres-lib";
 import { logger, signWebhook, WEBHOOK_SIGNATURE_HEADER, withJitter } from "utils";
 import { workerConfig } from "@/config";
-import { httpClient } from "@/config/http";
-
+import { deliveryHttpClient } from "@/config/http";
 import { monitorService } from "./monitor.service";
-import { statsService } from "./stats.service";
 
 const BASE_RETRY_SEC = 30;
 const MAX_RETRY_SEC = 6 * 60 * 60;
 const LEASE_SEC = 120;
 
-export const deliveryService = () => {
+export const deliveryService = (stats: FunnelRecorder) => {
   const getRepository = () => pgService.createServiceLib(Delivery);
-  const stats = statsService();
 
   const claimDue = async (limit: number): Promise<Delivery[]> => {
     const result = await getRepository().query(
@@ -70,7 +68,7 @@ export const deliveryService = () => {
     const body = JSON.stringify(delivery.payload);
     const timestamp = Math.floor(Date.now() / 1000);
     try {
-      const response = await httpClient.postJson(
+      const response = await deliveryHttpClient.postJson(
         delivery.url,
         body,
         {
