@@ -1,125 +1,71 @@
-import type { MonitorView, StatsView } from "@tripwire/types";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { type Connection, createClient } from "@/api/client";
-import { ConnectPanel, Logo } from "@/components/ConnectPanel";
-import { CreateMonitorDialog } from "@/components/CreateMonitorDialog";
-import { EventFeed } from "@/components/EventFeed";
-import { Funnel } from "@/components/Funnel";
-import { MonitorList } from "@/components/MonitorList";
+import { ConnectScreen } from "@/components/ConnectScreen";
+import { ChangesPage } from "@/components/events/ChangesPage";
+import { CreateMonitorDialog } from "@/components/monitors/CreateMonitorDialog";
+import { MonitorsPage } from "@/components/monitors/MonitorsPage";
+import { OverviewPage } from "@/components/overview/OverviewPage";
+import { Shell } from "@/components/Shell";
 import { useConnection } from "@/hooks/useConnection";
-import { useEventStream } from "@/hooks/useEventStream";
-import { usePolling } from "@/hooks/usePolling";
+import { useDashboardData } from "@/hooks/useDashboardData";
+import { useHotkey } from "@/hooks/useHotkey";
+import { useRoute } from "@/hooks/useRoute";
+import { useTheme } from "@/hooks/useTheme";
 
-const Dashboard = ({ connection, onDisconnect }: { connection: Connection; onDisconnect: () => void }) => {
+interface DashboardProps {
+  connection: Connection;
+  onDisconnect: () => void;
+}
+
+const Dashboard = ({ connection, onDisconnect }: DashboardProps) => {
   const client = useMemo(() => createClient(connection), [connection]);
-  const [monitors, setMonitors] = useState<MonitorView[]>([]);
-  const [monitorsLoaded, setMonitorsLoaded] = useState(false);
-  const [stats, setStats] = useState<StatsView | null>(null);
-  const [days, setDays] = useState(1);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const data = useDashboardData(client);
+  const { route, navigate } = useRoute();
+  const { theme, toggle } = useTheme();
   const [creating, setCreating] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-  const stream = useEventStream(client);
 
-  const loadMonitors = useCallback(async () => {
-    try {
-      const page = await client.listMonitors();
-      setMonitors(page.items);
-      setNotice(null);
-    } catch (caught) {
-      setNotice(caught instanceof Error ? caught.message : "Failed to load monitors");
-    } finally {
-      setMonitorsLoaded(true);
-    }
-  }, [client]);
+  useHotkey("n", (event) => {
+    event.preventDefault();
+    setCreating(true);
+  }, !creating);
 
-  const loadStats = useCallback(async () => {
-    try {
-      setStats(await client.funnel(days));
-    } catch {
-      setStats((current) => current);
-    }
-  }, [client, days]);
-
-  usePolling(loadMonitors, 5000, [client]);
-  usePolling(loadStats, 2000, [client, days]);
-
-  const toggle = async (monitor: MonitorView) => {
-    try {
-      const updated = await client.setStatus(monitor.id, monitor.status === "active" ? "paused" : "active");
-      setMonitors((current) => current.map((item) => (item.id === updated.id ? updated : item)));
-    } catch (caught) {
-      setNotice(caught instanceof Error ? caught.message : "Update failed");
-    }
-  };
-
-  const remove = async (monitor: MonitorView) => {
-    if (!window.confirm(`Delete the monitor for ${monitor.url}? Its past events are kept.`)) return;
-    try {
-      await client.deleteMonitor(monitor.id);
-      setMonitors((current) => current.filter((item) => item.id !== monitor.id));
-      if (selectedId === monitor.id) setSelectedId(null);
-    } catch (caught) {
-      setNotice(caught instanceof Error ? caught.message : "Delete failed");
-    }
-  };
-
-  const selected = monitors.find((monitor) => monitor.id === selectedId) ?? null;
+  const openCreate = () => setCreating(true);
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <Logo />
-          <span>Tripwire</span>
+    <Shell
+      route={route}
+      host={connection.baseUrl || window.location.host}
+      theme={theme}
+      monitorCount={data.monitors.length}
+      changeCount={data.events.length}
+      onToggleTheme={toggle}
+      onDisconnect={onDisconnect}
+    >
+      {data.error && (
+        <div className="banner" role="alert">
+          {data.error}
         </div>
-        <div className="topbar-right">
-          <span className="connection">
-            <span className="dot active" aria-hidden="true" />
-            {connection.baseUrl || window.location.host}
-          </span>
-          <button className="button ghost small" onClick={onDisconnect}>
-            Disconnect
-          </button>
-        </div>
-      </header>
-
-      {notice && <div className="banner">{notice}</div>}
-
-      <main className="layout">
-        <Funnel stats={stats} days={days} onDaysChange={setDays} />
-        <div className="columns">
-          <MonitorList
-            monitors={monitors}
-            selectedId={selectedId}
-            loading={!monitorsLoaded}
-            onSelect={setSelectedId}
-            onToggle={toggle}
-            onDelete={remove}
-            onCreate={() => setCreating(true)}
-          />
-          <EventFeed
-            events={stream.events}
-            freshIds={stream.freshIds}
-            monitors={monitors}
-            selected={selected}
-            error={stream.error}
-            onClearSelection={() => setSelectedId(null)}
-          />
-        </div>
-      </main>
-
+      )}
+      {route.page === "overview" && <OverviewPage data={data} onNewMonitor={openCreate} />}
+      {route.page === "monitors" && (
+        <MonitorsPage client={client} data={data} selectedId={route.monitorId} navigate={navigate} onNewMonitor={openCreate} />
+      )}
+      {route.page === "changes" && <ChangesPage data={data} />}
       <CreateMonitorDialog
         client={client}
         open={creating}
         onClose={() => setCreating(false)}
-        onCreated={(monitor) => setMonitors((current) => [monitor, ...current.filter((item) => item.id !== monitor.id)])}
+        onCreated={(monitor) => {
+          data.upsertMonitor(monitor);
+          void data.reloadMonitors();
+        }}
       />
-    </div>
+    </Shell>
   );
 };
 
 export const App = () => {
   const { connection, connect, disconnect } = useConnection();
-  return connection ? <Dashboard connection={connection} onDisconnect={disconnect} /> : <ConnectPanel onConnect={connect} />;
+  useTheme();
+  return connection ? <Dashboard connection={connection} onDisconnect={disconnect} /> : <ConnectScreen onConnect={connect} />;
 };
