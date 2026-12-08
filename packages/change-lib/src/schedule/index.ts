@@ -16,7 +16,7 @@ export interface IntervalBounds {
 export const DEFAULT_CHANGE_RATE_OPTIONS: ChangeRateOptions = {
   decay: 0.97,
   priorIntervalSec: 86_400,
-  priorWeight: 0.05,
+  priorWeight: 1,
   minRate: 1e-9,
   maxRate: 1,
 };
@@ -29,6 +29,12 @@ interface WeightedObservation {
   weight: number;
 }
 
+const medianInterval = (observations: readonly WeightedObservation[]): number | null => {
+  if (observations.length === 0) return null;
+  const sorted = observations.map((entry) => entry.intervalSec).sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? null;
+};
+
 const weighted = (observations: readonly ChangeObservation[], options: ChangeRateOptions): WeightedObservation[] => {
   const recent = observations.slice(-MAX_OBSERVATIONS);
   const list: WeightedObservation[] = recent
@@ -38,8 +44,9 @@ const weighted = (observations: readonly ChangeObservation[], options: ChangeRat
       changed: entry.changed,
       weight: options.decay ** (recent.length - 1 - index),
     }));
-  list.push({ intervalSec: options.priorIntervalSec, changed: true, weight: options.priorWeight });
-  list.push({ intervalSec: options.priorIntervalSec, changed: false, weight: options.priorWeight });
+  const priorScale = medianInterval(list) ?? options.priorIntervalSec;
+  list.push({ intervalSec: priorScale, changed: true, weight: options.priorWeight });
+  list.push({ intervalSec: priorScale, changed: false, weight: options.priorWeight });
   return list;
 };
 

@@ -11,6 +11,13 @@ describe("estimateChangeRate", () => {
     expect(meanHoursBetweenChanges).toBeLessThan(8);
   });
 
+  it("lets short-interval data dominate the prior", () => {
+    const observations = Array.from({ length: 60 }, (_, i) => ({ intervalSec: 5, changed: i % 10 === 0 }));
+    const meanSecondsBetweenChanges = 1 / estimateChangeRate(observations);
+    expect(meanSecondsBetweenChanges).toBeGreaterThan(25);
+    expect(meanSecondsBetweenChanges).toBeLessThan(90);
+  });
+
   it("falls back to the daily prior with no observations", () => {
     const rate = estimateChangeRate([]);
     expect(1 / (rate * 86_400)).toBeCloseTo(1 / Math.log(2), 1);
