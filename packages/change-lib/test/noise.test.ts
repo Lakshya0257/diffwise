@@ -1,4 +1,4 @@
-import type { Block } from "@tripwire/types";
+import type { Block } from "@diffwise/types";
 import { describe, expect, it } from "vitest";
 import { filterNoise, isVolatileKey, learnFromProbe, observeChange } from "../src";
 

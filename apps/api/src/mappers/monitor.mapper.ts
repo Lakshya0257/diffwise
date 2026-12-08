@@ -1,4 +1,4 @@
-import type { CreatedMonitorView, MonitorView } from "@tripwire/types";
+import type { CreatedMonitorView, MonitorView } from "@diffwise/types";
 import type { Monitor } from "postgres-lib";
 
 export interface MonitorActivity {

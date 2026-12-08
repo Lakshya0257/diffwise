@@ -1,4 +1,4 @@
-import type { MonitorView } from "@tripwire/types";
+import type { MonitorView } from "@diffwise/types";
 import { RANGE_OPTIONS, type DashboardData } from "@/hooks/useDashboardData";
 import { PageHeader } from "../Shell";
 import { ChangeList } from "../events/ChangeList";

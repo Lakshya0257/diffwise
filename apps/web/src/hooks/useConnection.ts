@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import type { Connection } from "@/api/client";
 
-const STORAGE_KEY = "tripwire.connection";
+const STORAGE_KEY = "diffwise.connection";
 
 const read = (): Connection | null => {
   try {

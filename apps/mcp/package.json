@@ -1,10 +1,10 @@
 {
   "name": "mcp",
   "version": "1.0.0",
-  "description": "Tripwire MCP server for AI agents",
+  "description": "Diffwise MCP server for AI agents",
   "main": "dist/index.js",
   "bin": {
-    "tripwire-mcp": "dist/index.js"
+    "diffwise-mcp": "dist/index.js"
   },
   "scripts": {
     "dev": "tsx src/index.ts",
@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.0",
-    "@tripwire/types": "workspace:*",
+    "@diffwise/types": "workspace:*",
     "zod": "^4.1.9",
     "mcp-tools": "workspace:*"
   }

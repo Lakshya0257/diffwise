@@ -19,7 +19,7 @@ const schema = z.object({
   ESCALATION_CONFIDENCE_THRESHOLD: z.coerce.number().min(0).max(1).default(0.7),
   FETCH_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   FETCH_MAX_BYTES: z.coerce.number().int().positive().default(5 * 1024 * 1024),
-  FETCH_USER_AGENT: z.string().default("TripwireBot/0.1"),
+  FETCH_USER_AGENT: z.string().default("DiffwiseBot/0.1"),
   ALLOW_PRIVATE_NETWORKS: booleanString("false"),
   HOST_MIN_INTERVAL_MS: z.coerce.number().int().nonnegative().default(1000),
   PROBE_DELAY_MS: z.coerce.number().int().nonnegative().default(2000),

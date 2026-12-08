@@ -1,4 +1,4 @@
-import type { GoalSpec, MonitorStatus } from "@tripwire/types";
+import type { GoalSpec, MonitorStatus } from "@diffwise/types";
 import {
   Column,
   CreateDateColumn,

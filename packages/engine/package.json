@@ -12,7 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tripwire/types": "workspace:*",
+    "@diffwise/types": "workspace:*",
     "ai-caller": "workspace:*",
     "change-lib": "workspace:*",
     "crawler-lib": "workspace:*",

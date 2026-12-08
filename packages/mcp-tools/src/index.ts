@@ -1,9 +1,9 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import type { TripwireBackend } from "./backend";
+import type { DiffwiseBackend } from "./backend";
 
-export type { CreateMonitorInput, TripwireBackend } from "./backend";
+export type { CreateMonitorInput, DiffwiseBackend } from "./backend";
 
 export interface ToolError extends Error {
   status?: number;
@@ -21,7 +21,7 @@ const respond = async (work: () => Promise<unknown>): Promise<CallToolResult> =>
   }
 };
 
-export const registerTools = (server: McpServer, client: TripwireBackend): void => {
+export const registerTools = (server: McpServer, client: DiffwiseBackend): void => {
   server.registerTool(
     "create_monitor",
     {

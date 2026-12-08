@@ -1,8 +1,8 @@
-# Tripwire
+# Diffwise
 
 Semantic web change monitoring for AI agents.
 
-Tell Tripwire which page to watch and what you care about, in plain language. It fetches the page on an adaptive schedule, throws away layout noise, and only wakes a language model when a change has a real chance of mattering. Relevant changes arrive as signed webhooks, through a polling API, or as MCP tools your agent can call.
+Tell Diffwise which page to watch and what you care about, in plain language. It fetches the page on an adaptive schedule, throws away layout noise, and only wakes a language model when a change has a real chance of mattering. Relevant changes arrive as signed webhooks, through a polling API, or as MCP tools your agent can call.
 
 ```
 1,000,000 checks → 41,000 bytes changed → 2,900 real changes → 140 model calls → 9 alerts
@@ -10,7 +10,7 @@ Tell Tripwire which page to watch and what you care about, in plain language. It
 
 ## Why it is cheap
 
-Most monitors run a model on every check. Tripwire runs a cascade where each stage is cheaper than the next and filters for it:
+Most monitors run a model on every check. Diffwise runs a cascade where each stage is cheaper than the next and filters for it:
 
 | Stage | Cost | What it removes |
 | --- | --- | --- |
@@ -31,14 +31,14 @@ Three more mechanisms keep the bill flat as usage grows:
 
 ## Standalone: no server, no database setup
 
-The `tripwire` CLI runs the whole engine on your machine and keeps its state in one SQLite file (`~/.tripwire/tripwire.db`), using the SQLite built into Node 22.13+.
+The `diffwise` CLI runs the whole engine on your machine and keeps its state in one SQLite file (`~/.diffwise/diffwise.db`), using the SQLite built into Node 22.13+.
 
 ```bash
 pnpm install && pnpm build
-alias tripwire="node $PWD/apps/cli/dist/index.js"
+alias diffwise="node $PWD/apps/cli/dist/index.js"
 
 export QUBRID_API_KEY=...
-tripwire watch https://example.com/pricing --goal "price or plan limit changes"
+diffwise watch https://example.com/pricing --goal "price or plan limit changes"
 ```
 
 ```
@@ -53,31 +53,31 @@ tripwire watch https://example.com/pricing --goal "price or plan limit changes"
 
 | Command | What it does |
 | --- | --- |
-| `tripwire watch <url> --goal "…"` | add a monitor and start watching in the foreground |
-| `tripwire add <url> --goal "…"` | add a monitor without starting |
-| `tripwire run` | watch every active monitor |
-| `tripwire list` | list monitors |
-| `tripwire events [--follow]` | show detected changes, optionally live |
-| `tripwire pause \| resume \| remove <id>` | manage a monitor by id or id prefix |
-| `tripwire stats [--days 7]` | print the check funnel |
-| `tripwire mcp` | run as an MCP server; checks run in the background |
+| `diffwise watch <url> --goal "…"` | add a monitor and start watching in the foreground |
+| `diffwise add <url> --goal "…"` | add a monitor without starting |
+| `diffwise run` | watch every active monitor |
+| `diffwise list` | list monitors |
+| `diffwise events [--follow]` | show detected changes, optionally live |
+| `diffwise pause \| resume \| remove <id>` | manage a monitor by id or id prefix |
+| `diffwise stats [--days 7]` | print the check funnel |
+| `diffwise mcp` | run as an MCP server; checks run in the background |
 
 Changes can go anywhere without running a server:
 
 - `--webhook https://…` posts signed events, retried with backoff.
-- `--exec "<command>"` runs a command per change with the event JSON on stdin and `TRIPWIRE_EVENT_*` variables set, for example `--exec 'jq -r .summary | say'` or a Slack curl.
+- `--exec "<command>"` runs a command per change with the event JSON on stdin and `DIFFWISE_EVENT_*` variables set, for example `--exec 'jq -r .summary | say'` or a Slack curl.
 - `--json` prints one JSON object per line for piping into other tools.
 
-Without any model key, tripwire still works: it falls back to keyword rules and reports matching changes with a rule-based summary. Use `--no-llm` to force that mode.
+Without any model key, diffwise still works: it falls back to keyword rules and reports matching changes with a rule-based summary. Use `--no-llm` to force that mode.
 
 ### Use it from Claude Desktop, Cursor or any MCP client
 
 ```json
 {
   "mcpServers": {
-    "tripwire": {
+    "diffwise": {
       "command": "node",
-      "args": ["/path/to/tripwire/apps/cli/dist/index.js", "mcp"],
+      "args": ["/path/to/diffwise/apps/cli/dist/index.js", "mcp"],
       "env": { "QUBRID_API_KEY": "…" }
     }
   }
@@ -90,7 +90,7 @@ The agent gets `create_monitor`, `list_monitors`, `get_monitor_events`, `poll_ev
 
 ```
 apps/
-  cli/        standalone tripwire CLI and local MCP server on SQLite
+  cli/        standalone diffwise CLI and local MCP server on SQLite
   api/        Express API: monitors, events, stats, API keys
   worker/     hosted check engine and webhook delivery on PostgreSQL
   mcp/        MCP server for the hosted API
@@ -167,7 +167,7 @@ DeepSeek's reasoning mode is turned off for the goal compiler and the fast judge
 
 ### API
 
-Every request needs `x-api-key: tw_…`. Responses use `{ "status": "success" | "error", "data": … }`.
+Every request needs `x-api-key: dw_…`. Responses use `{ "status": "success" | "error", "data": … }`.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -182,18 +182,18 @@ Every request needs `x-api-key: tw_…`. Responses use `{ "status": "success" | 
 
 ```bash
 curl -X POST localhost:8080/v1/monitors \
-  -H "x-api-key: $TRIPWIRE_API_KEY" -H "content-type: application/json" \
+  -H "x-api-key: $DIFFWISE_API_KEY" -H "content-type: application/json" \
   -d '{"url":"https://example.com/pricing","goal":"Price or plan limit changes","webhookUrl":"https://agent.example.com/hooks"}'
 ```
 
 ### Webhooks
 
-Each delivery is a `change.detected` JSON payload with the summary, importance, confidence, the stage that decided it and the changed text. Requests carry `tripwire-signature: t=<unix>,v1=<hex>` where `v1` is `HMAC-SHA256(secret, "<t>.<body>")`. The secret is returned once when the monitor is created.
+Each delivery is a `change.detected` JSON payload with the summary, importance, confidence, the stage that decided it and the changed text. Requests carry `diffwise-signature: t=<unix>,v1=<hex>` where `v1` is `HMAC-SHA256(secret, "<t>.<body>")`. The secret is returned once when the monitor is created.
 
 ```ts
 import { verifyWebhookSignature } from "utils";
 
-const ok = verifyWebhookSignature(secret, request.headers["tripwire-signature"], rawBody);
+const ok = verifyWebhookSignature(secret, request.headers["diffwise-signature"], rawBody);
 ```
 
 Failed deliveries are retried with exponential backoff up to `DELIVERY_MAX_ATTEMPTS`. A `410 Gone` stops retries.
@@ -203,10 +203,10 @@ Failed deliveries are retried with exponential backoff up to `DELIVERY_MAX_ATTEM
 ```json
 {
   "mcpServers": {
-    "tripwire": {
+    "diffwise": {
       "command": "node",
-      "args": ["/path/to/tripwire/apps/mcp/dist/index.js"],
-      "env": { "TRIPWIRE_API_URL": "http://localhost:8080", "TRIPWIRE_API_KEY": "tw_…" }
+      "args": ["/path/to/diffwise/apps/mcp/dist/index.js"],
+      "env": { "DIFFWISE_API_URL": "http://localhost:8080", "DIFFWISE_API_KEY": "dw_…" }
     }
   }
 }

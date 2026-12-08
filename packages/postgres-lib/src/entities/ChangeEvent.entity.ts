@@ -1,4 +1,4 @@
-import type { EventChanges, Importance, RelevanceStage } from "@tripwire/types";
+import type { EventChanges, Importance, RelevanceStage } from "@diffwise/types";
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Monitor } from "./Monitor.entity";
 

@@ -22,10 +22,10 @@ export const serveMcp = async (runtime: Runtime, version: string): Promise<void>
   });
 
   const server = new McpServer(
-    { name: "tripwire", version },
+    { name: "diffwise", version },
     {
       instructions:
-        "Tripwire watches web pages for changes that match a goal. Create monitors with create_monitor, then call poll_events with the last nextCursor to receive new relevant changes. Checks run in the background while this server is running.",
+        "Diffwise watches web pages for changes that match a goal. Create monitors with create_monitor, then call poll_events with the last nextCursor to receive new relevant changes. Checks run in the background while this server is running.",
     },
   );
   registerTools(server, backend);

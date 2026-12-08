@@ -5,17 +5,17 @@ import type {
   CursorPage,
   MonitorView,
   StatsView,
-} from "@tripwire/types";
-import type { CreateMonitorInput, TripwireBackend } from "mcp-tools";
+} from "@diffwise/types";
+import type { CreateMonitorInput, DiffwiseBackend } from "mcp-tools";
 import type { McpConfig } from "@/config";
 
-export class TripwireApiError extends Error {
+export class DiffwiseApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
   ) {
     super(message);
-    this.name = "TripwireApiError";
+    this.name = "DiffwiseApiError";
   }
 }
 
@@ -26,7 +26,7 @@ const query = (params: Record<string, string | number | undefined>): string => {
   return text ? `?${text}` : "";
 };
 
-export class TripwireClient implements TripwireBackend {
+export class DiffwiseClient implements DiffwiseBackend {
   constructor(private readonly config: McpConfig) {}
 
   createMonitor(input: CreateMonitorInput): Promise<CreatedMonitorView> {
@@ -68,8 +68,8 @@ export class TripwireClient implements TripwireBackend {
       signal: AbortSignal.timeout(this.config.timeoutMs),
     });
     const envelope = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
-    if (!envelope) throw new TripwireApiError(`Tripwire API returned ${response.status}`, response.status);
-    if (envelope.status === "error") throw new TripwireApiError(envelope.data.message, response.status);
+    if (!envelope) throw new DiffwiseApiError(`Diffwise API returned ${response.status}`, response.status);
+    if (envelope.status === "error") throw new DiffwiseApiError(envelope.data.message, response.status);
     return envelope.data;
   }
 }

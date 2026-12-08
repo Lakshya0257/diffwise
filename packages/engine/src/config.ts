@@ -10,7 +10,7 @@ export const DEFAULT_ENGINE_CONFIG: EngineConfig = {
   fetch: {
     timeoutMs: 15_000,
     maxBytes: 5 * 1024 * 1024,
-    userAgent: "TripwireBot/0.1",
+    userAgent: "DiffwiseBot/0.1",
     allowPrivateNetworks: false,
     hostMinIntervalMs: 1000,
     probeDelayMs: 2000,

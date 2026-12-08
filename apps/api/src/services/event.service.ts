@@ -1,4 +1,4 @@
-import type { ChangeEventView, CursorPage } from "@tripwire/types";
+import type { ChangeEventView, CursorPage } from "@diffwise/types";
 import { ChangeEvent, pgService } from "postgres-lib";
 import { toChangeEventView } from "@/mappers/event.mapper";
 import { type Cursor, encodeCursor } from "@/utils/pagination";

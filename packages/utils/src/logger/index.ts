@@ -14,4 +14,4 @@ export const createLogger = (name: string, level = process.env.LOG_LEVEL ?? "inf
     },
   });
 
-export const logger = createLogger(process.env.SERVICE_NAME ?? "tripwire");
+export const logger = createLogger(process.env.SERVICE_NAME ?? "diffwise");

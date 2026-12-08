@@ -1,4 +1,4 @@
-import type { Verdict } from "@tripwire/types";
+import type { Verdict } from "@diffwise/types";
 import { Column, CreateDateColumn, Entity, PrimaryColumn } from "typeorm";
 
 @Entity("verdict_cache")

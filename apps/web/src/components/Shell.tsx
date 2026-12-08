@@ -25,7 +25,7 @@ export const Shell = ({ route, host, theme, monitorCount, changeCount, onToggleT
     <aside className="sidebar">
       <div className="sidebar-brand">
         <BrandMark />
-        <span>Tripwire</span>
+        <span>Diffwise</span>
       </div>
       <nav className="sidebar-nav" aria-label="Primary">
         {NAV.map((item) => {

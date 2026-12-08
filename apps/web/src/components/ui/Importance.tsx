@@ -1,4 +1,4 @@
-import type { Importance as ImportanceLevel } from "@tripwire/types";
+import type { Importance as ImportanceLevel } from "@diffwise/types";
 
 const LABEL: Record<ImportanceLevel, string> = { high: "High", medium: "Medium", low: "Low" };
 

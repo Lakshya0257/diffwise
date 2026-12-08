@@ -1,4 +1,4 @@
-import type { GoalSpec } from "@tripwire/types";
+import type { GoalSpec } from "@diffwise/types";
 
 const MAX_KEYWORDS = 60;
 const MAX_PATTERNS = 10;

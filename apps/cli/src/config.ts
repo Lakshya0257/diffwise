@@ -31,11 +31,11 @@ const PROVIDER_KEYS: Record<string, string[]> = {
   "openai-compatible": ["LLM_BASE_URL"],
 };
 
-export const tripwireHome = (): string => process.env.TRIPWIRE_HOME ?? path.join(os.homedir(), ".tripwire");
+export const diffwiseHome = (): string => process.env.DIFFWISE_HOME ?? path.join(os.homedir(), ".diffwise");
 
 const loadEnvFiles = (): void => {
   dotenv.config({ quiet: true });
-  dotenv.config({ path: path.join(tripwireHome(), ".env"), quiet: true });
+  dotenv.config({ path: path.join(diffwiseHome(), ".env"), quiet: true });
 };
 
 const numberEnv = (name: string, fallback: number): number => {
@@ -63,10 +63,10 @@ export const loadSettings = (options: GlobalOptions): CliSettings => {
       ? `${missing} is not set`
       : null;
   const allowPrivateNetworks = options.allowPrivate || process.env.ALLOW_PRIVATE_NETWORKS === "true";
-  const minIntervalSec = numberEnv("TRIPWIRE_MIN_INTERVAL_SEC", 60);
+  const minIntervalSec = numberEnv("DIFFWISE_MIN_INTERVAL_SEC", 60);
 
   return {
-    dbPath: options.db ?? process.env.TRIPWIRE_DB ?? path.join(tripwireHome(), "tripwire.db"),
+    dbPath: options.db ?? process.env.DIFFWISE_DB ?? path.join(diffwiseHome(), "diffwise.db"),
     compilerModel,
     llmEnabled: llmDisabledReason === null,
     llmDisabledReason,
@@ -81,14 +81,14 @@ export const loadSettings = (options: GlobalOptions): CliSettings => {
       },
       fetch: {
         allowPrivateNetworks,
-        userAgent: process.env.FETCH_USER_AGENT ?? "TripwireBot/0.1",
+        userAgent: process.env.FETCH_USER_AGENT ?? "DiffwiseBot/0.1",
         hostMinIntervalMs: numberEnv("HOST_MIN_INTERVAL_MS", 1000),
         probeDelayMs: numberEnv("PROBE_DELAY_MS", 2000),
       },
-      checks: { concurrency: numberEnv("TRIPWIRE_CONCURRENCY", 8), pollIntervalMs: 1000, leaseSec: 180 },
+      checks: { concurrency: numberEnv("DIFFWISE_CONCURRENCY", 8), pollIntervalMs: 1000, leaseSec: 180 },
       schedule: {
         minIntervalSec,
-        maxIntervalSec: numberEnv("TRIPWIRE_MAX_INTERVAL_SEC", 86_400),
+        maxIntervalSec: numberEnv("DIFFWISE_MAX_INTERVAL_SEC", 86_400),
       },
       stats: { flushIntervalMs: 2000 },
     }),

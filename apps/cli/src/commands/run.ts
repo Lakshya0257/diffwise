@@ -88,9 +88,9 @@ export const runForeground = async (runtime: Runtime, options: RunOptions): Prom
     const model = settings.llmEnabled
       ? `judge ${paint("cyan", settings.engine.llm.judgeModel)}`
       : paint("yellow", `keyword-only mode (${settings.llmDisabledReason})`);
-    writeLine(`${paint("bold", "tripwire")}  watching ${monitors.length} monitor${monitors.length === 1 ? "" : "s"} on ${pages} page${pages === 1 ? "" : "s"} · ${model}`);
+    writeLine(`${paint("bold", "diffwise")}  watching ${monitors.length} monitor${monitors.length === 1 ? "" : "s"} on ${pages} page${pages === 1 ? "" : "s"} · ${model}`);
     writeLine(paint("dim", `${settings.dbPath} · Ctrl+C to stop\n`));
-    if (monitors.length === 0) writeLine(paint("yellow", 'No active monitors. Add one with: tripwire add <url> --goal "what matters"'));
+    if (monitors.length === 0) writeLine(paint("yellow", 'No active monitors. Add one with: diffwise add <url> --goal "what matters"'));
   }
 
   engine.start();

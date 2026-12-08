@@ -1,4 +1,4 @@
-import type { StatsView } from "@tripwire/types";
+import type { StatsView } from "@diffwise/types";
 import { statsWindowStart, toStatsView } from "engine";
 import { FunnelStat, pgService } from "postgres-lib";
 

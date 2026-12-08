@@ -1,4 +1,4 @@
-import type { LlmUsage } from "@tripwire/types";
+import type { LlmUsage } from "@diffwise/types";
 import { generateText, NoObjectGeneratedError, Output } from "ai";
 import type { z } from "zod";
 import { usageCost } from "../pricing";

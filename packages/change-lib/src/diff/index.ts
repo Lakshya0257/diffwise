@@ -1,4 +1,4 @@
-import type { Block, BlockDiff, ModifiedBlock } from "@tripwire/types";
+import type { Block, BlockDiff, ModifiedBlock } from "@diffwise/types";
 import { sha256Hex } from "utils";
 import { jaccardSimilarity } from "../extract/text";
 

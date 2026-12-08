@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { DatabaseSync as Database, SQLInputValue } from "node:sqlite";
-import type { ChangeEventView, GoalSpec, MonitorStatus, Verdict } from "@tripwire/types";
+import type { ChangeEventView, GoalSpec, MonitorStatus, Verdict } from "@diffwise/types";
 import type { EngineStore, EventRecord, MonitorRecord, NewEvent, PageState, PageUpdate, StatEntry } from "engine";
 import { SCHEMA } from "./schema";
 

@@ -1,4 +1,4 @@
-import type { GoalSpec, LlmUsage } from "@tripwire/types";
+import type { GoalSpec, LlmUsage } from "@diffwise/types";
 import { z } from "zod";
 import { callStructured } from "../client";
 import { heuristicGoalSpec, sanitizeGoalSpec } from "./sanitize";

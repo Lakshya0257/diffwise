@@ -1,7 +1,7 @@
 {
   "name": "api",
   "version": "1.0.0",
-  "description": "Tripwire public API",
+  "description": "Diffwise public API",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx src/index.ts",
@@ -12,7 +12,7 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@tripwire/types": "workspace:*",
+    "@diffwise/types": "workspace:*",
     "ai-caller": "workspace:*",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",

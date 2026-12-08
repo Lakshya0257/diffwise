@@ -1,4 +1,4 @@
-import type { ChangeEventView } from "@tripwire/types";
+import type { ChangeEventView } from "@diffwise/types";
 import type { ChangeEvent } from "postgres-lib";
 
 export const toChangeEventView = (event: ChangeEvent): ChangeEventView => ({

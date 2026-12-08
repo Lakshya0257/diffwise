@@ -1,5 +1,5 @@
 import { styleText } from "node:util";
-import type { ChangeEventView, MonitorView, StatsView } from "@tripwire/types";
+import type { ChangeEventView, MonitorView, StatsView } from "@diffwise/types";
 
 type Style = Parameters<typeof styleText>[0];
 

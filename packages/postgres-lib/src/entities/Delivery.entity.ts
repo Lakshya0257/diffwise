@@ -1,4 +1,4 @@
-import type { WebhookPayload } from "@tripwire/types";
+import type { WebhookPayload } from "@diffwise/types";
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import { ChangeEvent } from "./ChangeEvent.entity";
 

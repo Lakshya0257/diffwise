@@ -5,7 +5,7 @@ import type {
   CursorPage,
   MonitorView,
   StatsView,
-} from "@tripwire/types";
+} from "@diffwise/types";
 
 export interface Connection {
   baseUrl: string;
@@ -48,7 +48,7 @@ export const createClient = (connection: Connection) => {
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     } catch {
-      throw new ApiError("Cannot reach the Tripwire API", 0);
+      throw new ApiError("Cannot reach the Diffwise API", 0);
     }
     const envelope = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
     if (!envelope) throw new ApiError(`Unexpected response (${response.status})`, response.status);
@@ -67,4 +67,4 @@ export const createClient = (connection: Connection) => {
   };
 };
 
-export type TripwireClient = ReturnType<typeof createClient>;
+export type DiffwiseClient = ReturnType<typeof createClient>;

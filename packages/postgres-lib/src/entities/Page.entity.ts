@@ -1,4 +1,4 @@
-import type { Block, ChangeObservation, NoiseState } from "@tripwire/types";
+import type { Block, ChangeObservation, NoiseState } from "@diffwise/types";
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 export type PageStatus = "active" | "failed";

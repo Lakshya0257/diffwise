@@ -1,4 +1,4 @@
-import type { CreatedMonitorView } from "@tripwire/types";
+import type { CreatedMonitorView } from "@diffwise/types";
 import { formatMonitor, formatStats, paint, writeJson, writeLine } from "@/output";
 import { parseDuration, type Runtime } from "@/runtime";
 
@@ -33,7 +33,7 @@ export const listMonitors = async (runtime: Runtime): Promise<void> => {
     return;
   }
   if (page.items.length === 0) {
-    writeLine('No monitors yet. Add one with: tripwire add <url> --goal "what matters"');
+    writeLine('No monitors yet. Add one with: diffwise add <url> --goal "what matters"');
     return;
   }
   writeLine(page.items.map(formatMonitor).join("\n\n"));

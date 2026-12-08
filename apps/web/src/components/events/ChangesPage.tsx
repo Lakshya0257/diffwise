@@ -1,4 +1,4 @@
-import type { Importance } from "@tripwire/types";
+import type { Importance } from "@diffwise/types";
 import { useState } from "react";
 import type { DashboardData } from "@/hooks/useDashboardData";
 import { urlParts } from "@/lib/format";

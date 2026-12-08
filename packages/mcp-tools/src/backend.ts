@@ -1,4 +1,4 @@
-import type { ChangeEventView, CreatedMonitorView, CursorPage, MonitorView, StatsView } from "@tripwire/types";
+import type { ChangeEventView, CreatedMonitorView, CursorPage, MonitorView, StatsView } from "@diffwise/types";
 
 export interface CreateMonitorInput {
   url: string;
@@ -7,7 +7,7 @@ export interface CreateMonitorInput {
   maxIntervalSec?: number;
 }
 
-export interface TripwireBackend {
+export interface DiffwiseBackend {
   createMonitor(input: CreateMonitorInput): Promise<CreatedMonitorView>;
   listMonitors(limit?: number, cursor?: string): Promise<CursorPage<MonitorView>>;
   setMonitorStatus(id: string, status: "active" | "paused"): Promise<MonitorView>;

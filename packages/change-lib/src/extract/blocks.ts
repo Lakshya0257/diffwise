@@ -1,4 +1,4 @@
-import type { Block, BlockKind } from "@tripwire/types";
+import type { Block, BlockKind } from "@diffwise/types";
 import { load } from "cheerio";
 import type { AnyNode, Element } from "domhandler";
 import { shortHash } from "utils";

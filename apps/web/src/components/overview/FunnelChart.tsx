@@ -1,4 +1,4 @@
-import type { StatsView } from "@tripwire/types";
+import type { StatsView } from "@diffwise/types";
 import { integer, percent } from "@/lib/format";
 import { ChartTooltip, useChartTooltip } from "../ui/ChartTooltip";
 

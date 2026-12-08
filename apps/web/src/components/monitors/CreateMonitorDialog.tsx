@@ -1,10 +1,10 @@
-import type { CreatedMonitorView } from "@tripwire/types";
+import type { CreatedMonitorView } from "@diffwise/types";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import type { TripwireClient } from "@/api/client";
+import type { DiffwiseClient } from "@/api/client";
 import { Icon } from "../ui/Icon";
 
 interface Props {
-  client: TripwireClient;
+  client: DiffwiseClient;
   open: boolean;
   onClose: () => void;
   onCreated: (monitor: CreatedMonitorView) => void;
@@ -109,7 +109,7 @@ export const CreateMonitorDialog = ({ client, open, onClose, onCreated }: Props)
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <p className="field-hint">Shown once. Verify the tripwire-signature header on each delivery with it.</p>
+          <p className="field-hint">Shown once. Verify the diffwise-signature header on each delivery with it.</p>
           <footer className="dialog-footer">
             <button type="button" className="button button-primary" onClick={close}>
               Done

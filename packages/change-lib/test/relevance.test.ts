@@ -1,4 +1,4 @@
-import type { Block, GoalSpec } from "@tripwire/types";
+import type { Block, GoalSpec } from "@diffwise/types";
 import { describe, expect, it } from "vitest";
 import { compileGoalMatcher, diffSignature, filterDiffByMatcher } from "../src";
 

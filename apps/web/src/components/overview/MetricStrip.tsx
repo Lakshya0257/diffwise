@@ -1,4 +1,4 @@
-import type { StatsView } from "@tripwire/types";
+import type { StatsView } from "@diffwise/types";
 import { compact, percent, usd } from "@/lib/format";
 
 interface Metric {

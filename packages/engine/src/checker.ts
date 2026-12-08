@@ -1,4 +1,4 @@
-import type { Block, BlockDiff, ChangeObservation, RelevanceOutcome } from "@tripwire/types";
+import type { Block, BlockDiff, ChangeObservation, RelevanceOutcome } from "@diffwise/types";
 import {
   appendObservation,
   changedKeys,

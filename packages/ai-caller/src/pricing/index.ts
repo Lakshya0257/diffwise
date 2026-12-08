@@ -1,4 +1,4 @@
-import type { LlmUsage } from "@tripwire/types";
+import type { LlmUsage } from "@diffwise/types";
 
 export interface ModelPrice {
   inputPerMTok: number;

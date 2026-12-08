@@ -1,4 +1,4 @@
-import type { BlockDiff, RelevanceOutcome, Verdict } from "@tripwire/types";
+import type { BlockDiff, RelevanceOutcome, Verdict } from "@diffwise/types";
 import { judgeChange } from "ai-caller";
 import { compileGoalMatcher, diffSignature, filterDiffByMatcher, isEmptyDiff } from "change-lib";
 import { sha256Hex } from "utils";

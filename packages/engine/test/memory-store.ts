@@ -1,4 +1,4 @@
-import type { FunnelMetric, Verdict } from "@tripwire/types";
+import type { FunnelMetric, Verdict } from "@diffwise/types";
 import { randomUUID } from "node:crypto";
 import type { EngineStore, EventRecord, MonitorRecord, NewEvent, PageState, PageUpdate, StatEntry } from "../src";
 

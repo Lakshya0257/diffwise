@@ -32,7 +32,7 @@ export const ConnectScreen = ({ onConnect }: Props) => {
       <form className="connect-form" onSubmit={submit}>
         <div className="connect-brand">
           <BrandMark size={24} />
-          <span>Tripwire</span>
+          <span>Diffwise</span>
         </div>
         <h1>Sign in to your workspace</h1>
         <label className="field">
@@ -44,7 +44,7 @@ export const ConnectScreen = ({ onConnect }: Props) => {
           <input
             value={apiKey}
             onChange={(event) => setApiKey(event.target.value)}
-            placeholder="tw_"
+            placeholder="dw_"
             type="password"
             autoComplete="off"
             spellCheck={false}

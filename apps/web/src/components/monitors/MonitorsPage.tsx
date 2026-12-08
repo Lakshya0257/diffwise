@@ -1,6 +1,6 @@
-import type { MonitorView } from "@tripwire/types";
+import type { MonitorView } from "@diffwise/types";
 import { useRef, useState } from "react";
-import type { TripwireClient } from "@/api/client";
+import type { DiffwiseClient } from "@/api/client";
 import type { DashboardData } from "@/hooks/useDashboardData";
 import { useHotkey } from "@/hooks/useHotkey";
 import type { Route } from "@/hooks/useRoute";
@@ -11,7 +11,7 @@ import { StatusText } from "../ui/Importance";
 import { MonitorDrawer } from "./MonitorDrawer";
 
 interface Props {
-  client: TripwireClient;
+  client: DiffwiseClient;
   data: DashboardData;
   selectedId: string | null;
   navigate: (route: Route) => void;

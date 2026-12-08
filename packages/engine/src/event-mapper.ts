@@ -1,4 +1,4 @@
-import type { BlockDiff, EventChanges, WebhookPayload } from "@tripwire/types";
+import type { BlockDiff, EventChanges, WebhookPayload } from "@diffwise/types";
 import type { EventRecord, MonitorRecord } from "./types";
 
 const MAX_ITEMS = 50;

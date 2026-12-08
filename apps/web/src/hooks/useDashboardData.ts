@@ -1,13 +1,13 @@
-import type { MonitorView, StatsView } from "@tripwire/types";
+import type { MonitorView, StatsView } from "@diffwise/types";
 import { useCallback, useState } from "react";
-import type { TripwireClient } from "@/api/client";
+import type { DiffwiseClient } from "@/api/client";
 import { useEventStream } from "./useEventStream";
 import { usePolling } from "./usePolling";
 
 export const RANGE_OPTIONS = [7, 30, 90] as const;
 export type RangeDays = (typeof RANGE_OPTIONS)[number];
 
-export const useDashboardData = (client: TripwireClient) => {
+export const useDashboardData = (client: DiffwiseClient) => {
   const [monitors, setMonitors] = useState<MonitorView[]>([]);
   const [monitorsLoaded, setMonitorsLoaded] = useState(false);
   const [stats, setStats] = useState<StatsView | null>(null);

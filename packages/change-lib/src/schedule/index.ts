@@ -1,4 +1,4 @@
-import type { ChangeObservation } from "@tripwire/types";
+import type { ChangeObservation } from "@diffwise/types";
 
 export interface ChangeRateOptions {
   decay: number;

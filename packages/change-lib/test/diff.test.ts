@@ -1,4 +1,4 @@
-import type { Block } from "@tripwire/types";
+import type { Block } from "@diffwise/types";
 import { describe, expect, it } from "vitest";
 import { changedKeys, diffBlocks, fingerprintBlocks, isEmptyDiff } from "../src";
 

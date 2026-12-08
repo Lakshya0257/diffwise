@@ -1,5 +1,5 @@
 import { compileGoal } from "ai-caller";
-import type { CursorPage, MonitorView } from "@tripwire/types";
+import type { CursorPage, MonitorView } from "@diffwise/types";
 import { assertPublicHost, normalizeUrl } from "crawler-lib";
 import { ChangeEvent, Monitor, pgService } from "postgres-lib";
 import { Not } from "typeorm";

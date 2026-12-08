@@ -1,4 +1,4 @@
-import type { BlockDiff, GoalSpec, LlmUsage, Verdict } from "@tripwire/types";
+import type { BlockDiff, GoalSpec, LlmUsage, Verdict } from "@diffwise/types";
 import { z } from "zod";
 import { callStructured } from "../client";
 

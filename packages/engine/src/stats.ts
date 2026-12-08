@@ -1,4 +1,4 @@
-import type { DailyPoint, FunnelMetric, FunnelSnapshot, StatsView } from "@tripwire/types";
+import type { DailyPoint, FunnelMetric, FunnelSnapshot, StatsView } from "@diffwise/types";
 import type { EngineStore, StatEntry, StatScope } from "./types";
 
 export const FUNNEL_METRICS: FunnelMetric[] = [

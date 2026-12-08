@@ -1,7 +1,7 @@
 {
   "name": "worker",
   "version": "1.0.0",
-  "description": "Tripwire check and webhook delivery workers",
+  "description": "Diffwise check and webhook delivery workers",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx src/index.ts",
@@ -11,7 +11,7 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@tripwire/types": "workspace:*",
+    "@diffwise/types": "workspace:*",
     "ai-caller": "workspace:*",
     "crawler-lib": "workspace:*",
     "dotenv": "^17.2.0",

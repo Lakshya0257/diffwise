@@ -1,4 +1,4 @@
-import type { ChangeEventView } from "@tripwire/types";
+import type { ChangeEventView } from "@diffwise/types";
 import { Fragment, useState } from "react";
 import { clockTime, dayLabel, fullDateTime, percent, urlParts } from "@/lib/format";
 import { Icon } from "../ui/Icon";

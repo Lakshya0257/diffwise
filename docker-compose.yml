@@ -2,15 +2,15 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: tripwire
-      POSTGRES_PASSWORD: tripwire
-      POSTGRES_DB: tripwire
+      POSTGRES_USER: diffwise
+      POSTGRES_PASSWORD: diffwise
+      POSTGRES_DB: diffwise
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tripwire"]
+      test: ["CMD-SHELL", "pg_isready -U diffwise"]
       interval: 5s
       retries: 10
 
@@ -21,7 +21,7 @@ services:
         APP: api
     env_file: .env
     environment:
-      DATABASE_URL: postgres://tripwire:tripwire@postgres:5432/tripwire
+      DATABASE_URL: postgres://diffwise:diffwise@postgres:5432/diffwise
       DATABASE_SYNCHRONIZE: "true"
       PORT: "8080"
     ports:
@@ -37,7 +37,7 @@ services:
         APP: worker
     env_file: .env
     environment:
-      DATABASE_URL: postgres://tripwire:tripwire@postgres:5432/tripwire
+      DATABASE_URL: postgres://diffwise:diffwise@postgres:5432/diffwise
     depends_on:
       - api
 
@@ -48,7 +48,7 @@ services:
         APP: web
     command: ["sh", "-c", "pnpm --filter web preview"]
     environment:
-      TRIPWIRE_API_URL: http://api:8080
+      DIFFWISE_API_URL: http://api:8080
       WEB_PORT: "4173"
     ports:
       - "4173:4173"

@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import type { WebhookPayload } from "@tripwire/types";
+import type { WebhookPayload } from "@diffwise/types";
 import type { HttpClient } from "crawler-lib";
 import { signWebhook, sleep, WEBHOOK_SIGNATURE_HEADER } from "utils";
 
@@ -22,8 +22,8 @@ export const deliverWebhook = async (
         body,
         {
           [WEBHOOK_SIGNATURE_HEADER]: signWebhook(secret, timestamp, body),
-          "tripwire-event-id": payload.id,
-          "tripwire-delivery-attempt": String(attempt + 1),
+          "diffwise-event-id": payload.id,
+          "diffwise-delivery-attempt": String(attempt + 1),
         },
         10_000,
       );
@@ -46,12 +46,12 @@ export const runExecHook = (command: string, payload: WebhookPayload): Promise<n
       stdio: ["pipe", "inherit", "inherit"],
       env: {
         ...process.env,
-        TRIPWIRE_EVENT_ID: payload.id,
-        TRIPWIRE_EVENT_URL: payload.url,
-        TRIPWIRE_EVENT_SUMMARY: payload.summary,
-        TRIPWIRE_EVENT_IMPORTANCE: payload.importance,
-        TRIPWIRE_MONITOR_ID: payload.monitor.id,
-        TRIPWIRE_MONITOR_GOAL: payload.monitor.goal,
+        DIFFWISE_EVENT_ID: payload.id,
+        DIFFWISE_EVENT_URL: payload.url,
+        DIFFWISE_EVENT_SUMMARY: payload.summary,
+        DIFFWISE_EVENT_IMPORTANCE: payload.importance,
+        DIFFWISE_MONITOR_ID: payload.monitor.id,
+        DIFFWISE_MONITOR_GOAL: payload.monitor.goal,
       },
     });
     child.on("error", () => resolve(null));

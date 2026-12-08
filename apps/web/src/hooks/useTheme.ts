@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 export type Theme = "light" | "dark";
 
-const STORAGE_KEY = "tripwire.theme";
+const STORAGE_KEY = "diffwise.theme";
 
 const initialTheme = (): Theme => {
   const stored = localStorage.getItem(STORAGE_KEY);

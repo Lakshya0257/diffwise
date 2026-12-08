@@ -1,6 +1,6 @@
-import type { ChangeEventView } from "@tripwire/types";
+import type { ChangeEventView } from "@diffwise/types";
 import { useCallback, useRef, useState } from "react";
-import type { TripwireClient } from "@/api/client";
+import type { DiffwiseClient } from "@/api/client";
 import { usePolling } from "./usePolling";
 
 const MAX_EVENTS = 300;
@@ -14,7 +14,7 @@ const merge = (current: ChangeEventView[], arrived: ChangeEventView[]): ChangeEv
     .slice(0, MAX_EVENTS);
 };
 
-export const useEventStream = (client: TripwireClient, intervalMs = 3000) => {
+export const useEventStream = (client: DiffwiseClient, intervalMs = 3000) => {
   const [events, setEvents] = useState<ChangeEventView[]>([]);
   const [freshIds, setFreshIds] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);

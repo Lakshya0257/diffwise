@@ -1,4 +1,4 @@
-import type { Block, NoiseKeyStats, NoiseState } from "@tripwire/types";
+import type { Block, NoiseKeyStats, NoiseState } from "@diffwise/types";
 
 export interface NoisePolicy {
   minObservations: number;

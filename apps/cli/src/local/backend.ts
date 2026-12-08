@@ -1,8 +1,8 @@
-import type { ChangeEventView, CreatedMonitorView, CursorPage, MonitorView, StatsView } from "@tripwire/types";
+import type { ChangeEventView, CreatedMonitorView, CursorPage, MonitorView, StatsView } from "@diffwise/types";
 import { compileGoal } from "ai-caller";
 import { assertPublicHost, normalizeUrl } from "crawler-lib";
 import { statsWindowStart, toStatsView } from "engine";
-import type { CreateMonitorInput, TripwireBackend } from "mcp-tools";
+import type { CreateMonitorInput, DiffwiseBackend } from "mcp-tools";
 import { randomToken, sha256Hex } from "utils";
 import type { CliSettings } from "@/config";
 import { type LocalMonitor, type SqliteStore, toEventView } from "@/store/sqlite.store";
@@ -42,7 +42,7 @@ const parseSeq = (cursor: string | undefined, fallback: number): number => {
   return value;
 };
 
-export class LocalBackend implements TripwireBackend {
+export class LocalBackend implements DiffwiseBackend {
   constructor(
     private readonly store: SqliteStore,
     private readonly settings: CliSettings,
@@ -110,7 +110,7 @@ export class LocalBackend implements TripwireBackend {
 
   resolveMonitor(idOrPrefix: string): LocalMonitor {
     const monitor = this.store.getMonitor(idOrPrefix) ?? this.store.findMonitor(idOrPrefix);
-    if (!monitor) throw new UserError(`No monitor matches "${idOrPrefix}". Run "tripwire list" to see ids.`);
+    if (!monitor) throw new UserError(`No monitor matches "${idOrPrefix}". Run "diffwise list" to see ids.`);
     return monitor;
   }
 

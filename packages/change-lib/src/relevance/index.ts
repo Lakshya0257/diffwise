@@ -1,4 +1,4 @@
-import type { Block, BlockDiff, GoalSpec } from "@tripwire/types";
+import type { Block, BlockDiff, GoalSpec } from "@diffwise/types";
 import { sha256Hex } from "utils";
 
 export type BlockMatcher = (block: Block) => boolean;

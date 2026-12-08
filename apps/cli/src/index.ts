@@ -11,17 +11,17 @@ import { openRuntime } from "./runtime";
 
 const VERSION = "0.1.0";
 
-const HELP = `${paint("bold", "tripwire")} — watch web pages for changes that matter
+const HELP = `${paint("bold", "diffwise")} — watch web pages for changes that matter
 
 ${paint("bold", "Usage")}
-  tripwire watch <url> --goal "<what matters>"   add a monitor and start watching
-  tripwire add <url> --goal "<what matters>"     add a monitor
-  tripwire run                                   watch every active monitor
-  tripwire list                                  show monitors
-  tripwire events [--follow]                     show detected changes
-  tripwire pause <id> | resume <id> | remove <id>
-  tripwire stats [--days 7]                      show the check funnel
-  tripwire mcp                                   run as an MCP server for AI agents
+  diffwise watch <url> --goal "<what matters>"   add a monitor and start watching
+  diffwise add <url> --goal "<what matters>"     add a monitor
+  diffwise run                                   watch every active monitor
+  diffwise list                                  show monitors
+  diffwise events [--follow]                     show detected changes
+  diffwise pause <id> | resume <id> | remove <id>
+  diffwise stats [--days 7]                      show the check funnel
+  diffwise mcp                                   run as an MCP server for AI agents
 
 ${paint("bold", "Options")}
   --goal <text>        what kind of change should trigger an alert
@@ -30,7 +30,7 @@ ${paint("bold", "Options")}
   --exec <command>     run a shell command per change, event JSON on stdin
   --monitor <id>       filter events by monitor
   --json               machine-readable output, one JSON object per line
-  --db <path>          database file (default ~/.tripwire/tripwire.db)
+  --db <path>          database file (default ~/.diffwise/diffwise.db)
   --no-llm             keyword rules only, no model calls
   --allow-private      allow localhost and private network URLs
   --verbose            log engine warnings
@@ -40,7 +40,7 @@ ${paint("bold", "Options")}
 ${paint("bold", "Models")}
   Set QUBRID_API_KEY for DeepSeek on Qubrid, or point JUDGE_MODEL, ESCALATION_MODEL and
   GOAL_COMPILER_MODEL at any provider:model such as openai:gpt-4.1-mini or
-  openai-compatible:llama3.1:8b with LLM_BASE_URL. Without a key tripwire runs on keyword rules.
+  openai-compatible:llama3.1:8b with LLM_BASE_URL. Without a key diffwise runs on keyword rules.
 `;
 
 const parse = () =>
@@ -139,7 +139,7 @@ const main = async (): Promise<void> => {
       await serveMcp(runtime, VERSION);
       return;
     default:
-      throw new UserError(`Unknown command "${command}". Run tripwire --help.`);
+      throw new UserError(`Unknown command "${command}". Run diffwise --help.`);
   }
   runtime.store.close();
 };

@@ -73,8 +73,8 @@ export const deliveryService = (stats: FunnelRecorder) => {
         body,
         {
           [WEBHOOK_SIGNATURE_HEADER]: signWebhook(target.webhookSecret, timestamp, body),
-          "tripwire-event-id": delivery.eventId,
-          "tripwire-delivery-attempt": String(delivery.attempts + 1),
+          "diffwise-event-id": delivery.eventId,
+          "diffwise-delivery-attempt": String(delivery.attempts + 1),
         },
         workerConfig.delivery.timeoutMs,
       );

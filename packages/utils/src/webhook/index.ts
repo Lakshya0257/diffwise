@@ -1,6 +1,6 @@
 import { hmacSha256Hex, safeEqualHex } from "../hash";
 
-export const WEBHOOK_SIGNATURE_HEADER = "tripwire-signature";
+export const WEBHOOK_SIGNATURE_HEADER = "diffwise-signature";
 const DEFAULT_TOLERANCE_SEC = 300;
 
 export const signWebhook = (secret: string, timestampSec: number, body: string): string =>

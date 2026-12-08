@@ -1,4 +1,4 @@
-import type { EventChanges } from "@tripwire/types";
+import type { EventChanges } from "@diffwise/types";
 
 interface Hunk {
   heading: string | null;

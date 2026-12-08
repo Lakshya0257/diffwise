@@ -1,6 +1,6 @@
-import type { ChangeEventView, MonitorView } from "@tripwire/types";
+import type { ChangeEventView, MonitorView } from "@diffwise/types";
 import { useCallback, useState } from "react";
-import type { TripwireClient } from "@/api/client";
+import type { DiffwiseClient } from "@/api/client";
 import { useHotkey } from "@/hooks/useHotkey";
 import { usePolling } from "@/hooks/usePolling";
 import { duration, fullDateTime, integer, relativeTime, urlParts } from "@/lib/format";
@@ -9,7 +9,7 @@ import { Icon } from "../ui/Icon";
 import { StatusText } from "../ui/Importance";
 
 interface Props {
-  client: TripwireClient;
+  client: DiffwiseClient;
   monitor: MonitorView;
   freshIds: Set<string>;
   onClose: () => void;

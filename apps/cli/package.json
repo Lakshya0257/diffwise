@@ -1,10 +1,10 @@
 {
-  "name": "tripwire",
+  "name": "diffwise",
   "version": "0.1.0",
   "description": "Watch any web page for changes that matter, from your terminal or your AI agent. No server or database needed.",
   "license": "MIT",
   "bin": {
-    "tripwire": "dist/index.js"
+    "diffwise": "dist/index.js"
   },
   "main": "dist/index.js",
   "files": ["dist"],
@@ -37,7 +37,7 @@
     "zod": "^4.1.9"
   },
   "devDependencies": {
-    "@tripwire/types": "workspace:*",
+    "@diffwise/types": "workspace:*",
     "ai-caller": "workspace:*",
     "change-lib": "workspace:*",
     "crawler-lib": "workspace:*",

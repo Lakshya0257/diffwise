@@ -8,7 +8,7 @@ import type {
   NoiseState,
   RelevanceStage,
   Verdict,
-} from "@tripwire/types";
+} from "@diffwise/types";
 
 export type PageStatus = "active" | "failed";
 

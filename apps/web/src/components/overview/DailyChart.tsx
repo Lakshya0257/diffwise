@@ -1,4 +1,4 @@
-import type { DailyPoint } from "@tripwire/types";
+import type { DailyPoint } from "@diffwise/types";
 import { compact, integer, shortDay } from "@/lib/format";
 import { ChartTooltip, useChartTooltip } from "../ui/ChartTooltip";
 

@@ -1,7 +1,7 @@
 {
   "name": "mcp-tools",
   "version": "1.0.0",
-  "description": "Tripwire MCP tool definitions shared by hosted and local servers",
+  "description": "Diffwise MCP tool definitions shared by hosted and local servers",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.0",
-    "@tripwire/types": "workspace:*",
+    "@diffwise/types": "workspace:*",
     "zod": "^4.1.9"
   },
   "exports": {
