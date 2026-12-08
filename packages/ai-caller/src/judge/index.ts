@@ -1,6 +1,6 @@
 import type { BlockDiff, GoalSpec, LlmUsage, Verdict } from "@tripwire/types";
 import { z } from "zod";
-import { callStructured, type Effort } from "../client";
+import { callStructured } from "../client";
 
 const VerdictSchema = z.object({
   relevant: z.boolean(),
@@ -37,7 +37,6 @@ export const renderDiff = (diff: BlockDiff): string => {
 
 export interface JudgeRequest {
   model: string;
-  effort: Effort;
   goal: string;
   spec: GoalSpec;
   url: string;
@@ -68,8 +67,7 @@ export const judgeChange = async (request: JudgeRequest): Promise<JudgeResult> =
     system: SYSTEM_PROMPT,
     prompt,
     schema: VerdictSchema,
-    effort: request.effort,
-    maxTokens: 2000,
+    maxTokens: 600,
   });
   return { verdict: result.ok ? clampVerdict(result.value) : null, usage: result.usage };
 };

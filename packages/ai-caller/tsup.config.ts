@@ -11,5 +11,5 @@ export default defineConfig({
   splitting: false,
   bundle: true,
   minify: false,
-  external: ["@anthropic-ai/sdk", "zod"],
+  external: ["ai", "@ai-sdk/deepseek", "@ai-sdk/openai", "@ai-sdk/anthropic", "@ai-sdk/google", "zod"],
 });

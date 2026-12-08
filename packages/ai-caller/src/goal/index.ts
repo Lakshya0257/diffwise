@@ -37,8 +37,7 @@ export const compileGoal = async (goal: string, url: string, model: string, enab
     system: SYSTEM_PROMPT,
     prompt: `<page_url>${url}</page_url>\n<goal>${goal}</goal>`,
     schema: GoalSpecSchema,
-    effort: "low",
-    maxTokens: 4000,
+    maxTokens: 2000,
   });
   if (!result.ok) return { spec: heuristicGoalSpec(goal), usage: result.usage, source: "heuristic" };
   const spec = sanitizeGoalSpec(result.value);

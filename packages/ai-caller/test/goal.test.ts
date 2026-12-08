@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { heuristicGoalSpec, isSafePattern, sanitizeGoalSpec } from "../src/goal/sanitize";
-import { usageCost } from "../src/pricing";
+import { parsePricingEnv, setModelPricing, usageCost } from "../src/pricing";
+import { parseModelRef } from "../src/providers";
 import { renderDiff } from "../src/judge";
 
 describe("goal spec sanitizing", () => {
@@ -29,9 +30,18 @@ describe("goal spec sanitizing", () => {
 });
 
 describe("pricing and rendering", () => {
-  it("computes micro-dollar costs including cache reads", () => {
-    const usage = usageCost("claude-haiku-5-5", { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 1000 });
-    expect(usage.costMicroUsd).toBe(1000 * 0.1 + 1000 * 0.01 + 100 * 0.5);
+  it("computes micro-dollar costs from configured prices", () => {
+    setModelPricing(parsePricingEnv('{"deepseek-ai:DeepSeek-V4-Flash":{"input":0.2,"output":0.8}}'));
+    expect(usageCost("deepseek-ai:DeepSeek-V4-Flash", 1000, 100).costMicroUsd).toBe(1000 * 0.2 + 100 * 0.8);
+    expect(usageCost("openai:unpriced", 1000, 100).costMicroUsd).toBe(0);
+    expect(() => parsePricingEnv('{"x:y":{"input":1}}')).toThrow();
+  });
+
+  it("parses provider-qualified model references", () => {
+    expect(parseModelRef("deepseek-ai:DeepSeek-V4-Flash")).toEqual({ provider: "deepseek-ai", model: "DeepSeek-V4-Flash", id: "deepseek-ai:DeepSeek-V4-Flash" });
+    expect(parseModelRef("openai-compatible:llama3.1:8b").model).toBe("llama3.1:8b");
+    expect(() => parseModelRef("DeepSeek-V4-Flash")).toThrow(/provider:model/);
+    expect(() => parseModelRef("nope:model")).toThrow(/Unknown model provider/);
   });
 
   it("renders diffs for the judge with truncation notice", () => {

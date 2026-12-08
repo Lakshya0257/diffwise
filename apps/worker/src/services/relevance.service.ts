@@ -35,9 +35,9 @@ export const relevanceService = () => {
   const stats = statsService();
   const cache = verdictCacheService();
 
-  const runJudge = async (monitor: Monitor, url: string, diff: BlockDiff, model: string, effort: "low" | "medium") => {
+  const runJudge = async (monitor: Monitor, url: string, diff: BlockDiff, model: string) => {
     try {
-      const result = await judgeChange({ model, effort, goal: monitor.goal, spec: monitor.goalSpec, url, diff });
+      const result = await judgeChange({ model, goal: monitor.goal, spec: monitor.goalSpec, url, diff });
       stats.increment("llm_cost_microusd", result.usage.costMicroUsd);
       return result;
     } catch (error) {
@@ -62,14 +62,14 @@ export const relevanceService = () => {
     }
 
     stats.increment("judge_calls");
-    const first = await runJudge(monitor, url, matched, workerConfig.llm.judgeModel, "low");
+    const first = await runJudge(monitor, url, matched, workerConfig.llm.judgeModel);
     let verdict = first.verdict;
     let cost = first.usage.costMicroUsd;
     let stage: RelevanceOutcome["stage"] = "judge";
 
     if (!verdict || verdict.confidence < workerConfig.llm.escalationThreshold) {
       stats.increment("escalations");
-      const second = await runJudge(monitor, url, matched, workerConfig.llm.escalationModel, "medium");
+      const second = await runJudge(monitor, url, matched, workerConfig.llm.escalationModel);
       cost += second.usage.costMicroUsd;
       if (second.verdict) {
         verdict = second.verdict;

@@ -1,3 +1,4 @@
+import { parseModelRef, parsePricingEnv, setModelPricing } from "ai-caller";
 import dotenv from "dotenv";
 import { z } from "zod";
 
@@ -11,8 +12,9 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   DATABASE_POOL_SIZE: z.coerce.number().int().positive().default(20),
   LLM_ENABLED: booleanString("true"),
-  JUDGE_MODEL: z.string().default("claude-haiku-5-5"),
-  ESCALATION_MODEL: z.string().default("claude-opus-5-5"),
+  JUDGE_MODEL: z.string().default("deepseek-ai:DeepSeek-V4-Flash"),
+  ESCALATION_MODEL: z.string().default("deepseek-ai:DeepSeek-V4-Pro"),
+  LLM_PRICING: z.string().optional(),
   ESCALATION_CONFIDENCE_THRESHOLD: z.coerce.number().min(0).max(1).default(0.7),
   FETCH_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   FETCH_MAX_BYTES: z.coerce.number().int().positive().default(5 * 1024 * 1024),
@@ -40,6 +42,10 @@ if (!parsed.success) {
 }
 
 const env = parsed.data;
+
+parseModelRef(env.JUDGE_MODEL);
+parseModelRef(env.ESCALATION_MODEL);
+setModelPricing(parsePricingEnv(env.LLM_PRICING));
 
 export const workerConfig = {
   env: env.NODE_ENV,

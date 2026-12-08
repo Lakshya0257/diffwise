@@ -1,65 +1,46 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { LlmUsage } from "@tripwire/types";
+import { generateText, NoObjectGeneratedError, Output } from "ai";
 import type { z } from "zod";
 import { usageCost } from "../pricing";
-
-export type Effort = "low" | "medium" | "high";
+import { type ModelRef, parseModelRef, resolveModel } from "../providers";
 
 export interface StructuredRequest<S extends z.ZodType> {
-  model: string;
+  model: string | ModelRef;
   system: string;
   prompt: string;
   schema: S;
-  effort: Effort;
   maxTokens: number;
+  temperature?: number;
+  timeoutMs?: number;
 }
 
 export type StructuredResult<T> =
-  | { ok: true; value: T; usage: LlmUsage; servedBy: string }
-  | { ok: false; reason: "refusal" | "unparseable" | "truncated"; usage: LlmUsage };
+  | { ok: true; value: T; usage: LlmUsage }
+  | { ok: false; reason: "unparseable" | "truncated"; usage: LlmUsage };
 
-const SERVER_FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-opus-5"]);
-const FALLBACK_BETA = "server-side-fallback-2026-07-01";
-
-let client: Anthropic | null = null;
-
-export const getAnthropicClient = (): Anthropic => {
-  client ??= new Anthropic({ timeout: 60_000, maxRetries: 2 });
-  return client;
-};
+const DEFAULT_TIMEOUT_MS = 60_000;
 
 export const callStructured = async <S extends z.ZodType>(request: StructuredRequest<S>): Promise<StructuredResult<z.infer<S>>> => {
-  const anthropic = getAnthropicClient();
-  const base = {
-    model: request.model,
-    max_tokens: request.maxTokens,
-    system: request.system,
-    messages: [{ role: "user" as const, content: request.prompt }],
-  };
-
-  if (SERVER_FALLBACK_MODELS.has(request.model)) {
-    const response = await anthropic.beta.messages.parse({
-      ...base,
-      betas: [FALLBACK_BETA],
-      fallbacks: "default",
-      output_config: { effort: request.effort, format: betaZodOutputFormat(request.schema) },
+  const ref = typeof request.model === "string" ? parseModelRef(request.model) : request.model;
+  try {
+    const result = await generateText({
+      model: resolveModel(ref),
+      system: request.system,
+      prompt: request.prompt,
+      output: Output.object({ schema: request.schema }),
+      maxOutputTokens: request.maxTokens,
+      temperature: request.temperature ?? 0,
+      maxRetries: 2,
+      abortSignal: AbortSignal.timeout(request.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     });
-    const usage = usageCost(response.model, response.usage);
-    if (response.stop_reason === "refusal") return { ok: false, reason: "refusal", usage };
-    if (response.stop_reason === "max_tokens") return { ok: false, reason: "truncated", usage };
-    if (response.parsed_output == null) return { ok: false, reason: "unparseable", usage };
-    return { ok: true, value: response.parsed_output as z.infer<S>, usage, servedBy: response.model };
+    const usage = usageCost(ref.id, result.usage.inputTokens ?? 0, result.usage.outputTokens ?? 0);
+    if (result.finishReason === "length") return { ok: false, reason: "truncated", usage };
+    return { ok: true, value: result.output as z.infer<S>, usage };
+  } catch (error) {
+    if (NoObjectGeneratedError.isInstance(error)) {
+      const usage = usageCost(ref.id, error.usage?.inputTokens ?? 0, error.usage?.outputTokens ?? 0);
+      return { ok: false, reason: error.finishReason === "length" ? "truncated" : "unparseable", usage };
+    }
+    throw error;
   }
-
-  const response = await anthropic.messages.parse({
-    ...base,
-    output_config: { effort: request.effort, format: zodOutputFormat(request.schema) },
-  });
-  const usage = usageCost(response.model, response.usage);
-  if (response.stop_reason === "refusal") return { ok: false, reason: "refusal", usage };
-  if (response.stop_reason === "max_tokens") return { ok: false, reason: "truncated", usage };
-  if (response.parsed_output == null) return { ok: false, reason: "unparseable", usage };
-  return { ok: true, value: response.parsed_output as z.infer<S>, usage, servedBy: response.model };
 };

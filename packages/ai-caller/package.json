@@ -1,7 +1,7 @@
 {
   "name": "ai-caller",
   "version": "1.0.0",
-  "description": "Claude calls for goal compilation and change judging",
+  "description": "Provider-agnostic LLM calls for goal compilation and change judging",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
@@ -12,10 +12,14 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.18.0",
     "@tripwire/types": "workspace:*",
     "utils": "workspace:*",
-    "zod": "^4.1.9"
+    "zod": "^4.1.9",
+    "ai": "^7.0.113",
+    "@ai-sdk/deepseek": "^3.0.36",
+    "@ai-sdk/openai": "^4.0.51",
+    "@ai-sdk/anthropic": "^4.0.45",
+    "@ai-sdk/google": "^4.0.57"
   },
   "exports": {
     ".": {
@@ -24,5 +28,7 @@
       "require": "./dist/index.js"
     }
   },
-  "files": ["dist"]
+  "files": [
+    "dist"
+  ]
 }

@@ -1,39 +1,37 @@
 import type { LlmUsage } from "@tripwire/types";
 
-interface ModelPrice {
+export interface ModelPrice {
   inputPerMTok: number;
   outputPerMTok: number;
 }
 
-const PRICES: Record<string, ModelPrice> = {
-  "claude-haiku-5-5": { inputPerMTok: 0.1, outputPerMTok: 0.5 },
-  "claude-sonnet-5-5": { inputPerMTok: 2, outputPerMTok: 10 },
-  "claude-opus-5-5": { inputPerMTok: 4, outputPerMTok: 20 },
-  "claude-fable-5-2": { inputPerMTok: 8, outputPerMTok: 40 },
+let prices: Record<string, ModelPrice> = {};
+
+export const setModelPricing = (table: Record<string, ModelPrice>): void => {
+  prices = { ...table };
 };
 
-const FALLBACK_PRICE: ModelPrice = { inputPerMTok: 4, outputPerMTok: 20 };
+export const parsePricingEnv = (raw: string | undefined): Record<string, ModelPrice> => {
+  if (!raw) return {};
+  const parsed = JSON.parse(raw) as Record<string, { input?: number; output?: number }>;
+  const table: Record<string, ModelPrice> = {};
+  for (const [model, price] of Object.entries(parsed)) {
+    if (typeof price?.input !== "number" || typeof price?.output !== "number") {
+      throw new Error(`LLM_PRICING entry for ${model} needs numeric input and output prices per million tokens`);
+    }
+    table[model] = { inputPerMTok: price.input, outputPerMTok: price.output };
+  }
+  return table;
+};
 
-export interface RawUsage {
-  input_tokens: number;
-  output_tokens: number;
-  cache_read_input_tokens?: number | null;
-  cache_creation_input_tokens?: number | null;
-}
+export const isPriced = (modelId: string): boolean => modelId in prices;
 
-export const usageCost = (model: string, usage: RawUsage): LlmUsage => {
-  const price = PRICES[model] ?? FALLBACK_PRICE;
-  const cacheRead = usage.cache_read_input_tokens ?? 0;
-  const cacheWrite = usage.cache_creation_input_tokens ?? 0;
-  const costMicroUsd =
-    usage.input_tokens * price.inputPerMTok +
-    cacheRead * price.inputPerMTok * 0.1 +
-    cacheWrite * price.inputPerMTok * 1.25 +
-    usage.output_tokens * price.outputPerMTok;
+export const usageCost = (modelId: string, inputTokens: number, outputTokens: number): LlmUsage => {
+  const price = prices[modelId];
   return {
-    model,
-    inputTokens: usage.input_tokens + cacheRead + cacheWrite,
-    outputTokens: usage.output_tokens,
-    costMicroUsd: Math.round(costMicroUsd),
+    model: modelId,
+    inputTokens,
+    outputTokens,
+    costMicroUsd: price ? Math.round(inputTokens * price.inputPerMTok + outputTokens * price.outputPerMTok) : 0,
   };
 };

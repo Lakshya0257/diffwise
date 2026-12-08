@@ -5,8 +5,8 @@ import { DiffView } from "./DiffView";
 const STAGE_LABEL: Record<ChangeEventView["stage"], string> = {
   lexical: "keyword",
   cache: "cached verdict",
-  judge: "Haiku judge",
-  escalation: "Opus escalation",
+  judge: "fast judge model",
+  escalation: "escalation model",
   fallback: "rule fallback",
 };
 

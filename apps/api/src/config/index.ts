@@ -1,3 +1,4 @@
+import { parseModelRef } from "ai-caller";
 import dotenv from "dotenv";
 import { z } from "zod";
 
@@ -13,7 +14,7 @@ const schema = z.object({
   DATABASE_POOL_SIZE: z.coerce.number().int().positive().default(10),
   DATABASE_SYNCHRONIZE: booleanString("false"),
   LLM_ENABLED: booleanString("true"),
-  GOAL_COMPILER_MODEL: z.string().default("claude-opus-5-5"),
+  GOAL_COMPILER_MODEL: z.string().default("deepseek-ai:DeepSeek-V4-Pro"),
   ALLOW_PRIVATE_NETWORKS: booleanString("false"),
   MAX_MONITORS_PER_ACCOUNT: z.coerce.number().int().positive().default(1000),
   MIN_MONITOR_INTERVAL_SEC: z.coerce.number().int().positive().default(300),
@@ -27,6 +28,8 @@ if (!parsed.success) {
 }
 
 const env = parsed.data;
+
+parseModelRef(env.GOAL_COMPILER_MODEL);
 
 export const apiConfig = {
   env: env.NODE_ENV,
