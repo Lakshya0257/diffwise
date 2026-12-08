@@ -6,6 +6,7 @@ import type {
   MonitorView,
   StatsView,
 } from "@tripwire/types";
+import type { CreateMonitorInput, TripwireBackend } from "mcp-tools";
 import type { McpConfig } from "@/config";
 
 export class TripwireApiError extends Error {
@@ -18,13 +19,6 @@ export class TripwireApiError extends Error {
   }
 }
 
-export interface CreateMonitorInput {
-  url: string;
-  goal: string;
-  webhookUrl?: string;
-  maxIntervalSec?: number;
-}
-
 const query = (params: Record<string, string | number | undefined>): string => {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== "") search.set(key, String(value));
@@ -32,7 +26,7 @@ const query = (params: Record<string, string | number | undefined>): string => {
   return text ? `?${text}` : "";
 };
 
-export class TripwireClient {
+export class TripwireClient implements TripwireBackend {
   constructor(private readonly config: McpConfig) {}
 
   createMonitor(input: CreateMonitorInput): Promise<CreatedMonitorView> {

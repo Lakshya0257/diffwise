@@ -1,19 +1,27 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { type TripwireClient, TripwireApiError } from "@/client/tripwire.client";
+import type { TripwireBackend } from "./backend";
+
+export type { CreateMonitorInput, TripwireBackend } from "./backend";
+
+export interface ToolError extends Error {
+  status?: number;
+}
 
 const respond = async (work: () => Promise<unknown>): Promise<CallToolResult> => {
   try {
     const result = await work();
     return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
   } catch (error) {
-    const message = error instanceof TripwireApiError ? `${error.message} (HTTP ${error.status})` : error instanceof Error ? error.message : "Request failed";
+    const status = (error as ToolError | undefined)?.status;
+    const base = error instanceof Error ? error.message : "Request failed";
+    const message = status ? `${base} (HTTP ${status})` : base;
     return { isError: true, content: [{ type: "text", text: message }] };
   }
 };
 
-export const registerTools = (server: McpServer, client: TripwireClient): void => {
+export const registerTools = (server: McpServer, client: TripwireBackend): void => {
   server.registerTool(
     "create_monitor",
     {
@@ -49,7 +57,7 @@ export const registerTools = (server: McpServer, client: TripwireClient): void =
       title: "Get monitor events",
       description: "List change events detected for one monitor, newest first, each with a summary and the changed text.",
       inputSchema: {
-        monitorId: z.string().uuid(),
+        monitorId: z.string().min(1),
         limit: z.number().int().min(1).max(100).optional(),
         cursor: z.string().optional(),
       },
@@ -77,7 +85,7 @@ export const registerTools = (server: McpServer, client: TripwireClient): void =
       title: "Pause or resume monitor",
       description: "Pause a monitor to stop checks, or resume a paused monitor.",
       inputSchema: {
-        monitorId: z.string().uuid(),
+        monitorId: z.string().min(1),
         status: z.enum(["active", "paused"]),
       },
     },
@@ -89,7 +97,7 @@ export const registerTools = (server: McpServer, client: TripwireClient): void =
     {
       title: "Delete monitor",
       description: "Permanently stop and delete a monitor. Its past events are kept.",
-      inputSchema: { monitorId: z.string().uuid() },
+      inputSchema: { monitorId: z.string().min(1) },
       annotations: { destructiveHint: true },
     },
     ({ monitorId }) => respond(() => client.deleteMonitor(monitorId)),

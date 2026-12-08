@@ -96,6 +96,9 @@ importers:
       '@tripwire/types':
         specifier: workspace:*
         version: link:../../packages/types
+      mcp-tools:
+        specifier: workspace:*
+        version: link:../../packages/mcp-tools
       zod:
         specifier: ^4.1.9
         version: 4.6.7
@@ -235,6 +238,18 @@ importers:
       utils:
         specifier: workspace:*
         version: link:../utils
+
+  packages/mcp-tools:
+    dependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.32.0
+        version: 1.32.2(zod@4.6.7)
+      '@tripwire/types':
+        specifier: workspace:*
+        version: link:../types
+      zod:
+        specifier: ^4.1.9
+        version: 4.6.7
 
   packages/postgres-lib:
     dependencies:

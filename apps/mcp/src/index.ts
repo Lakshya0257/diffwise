@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { TripwireClient } from "./client/tripwire.client";
 import { loadMcpConfig } from "./config";
-import { registerTools } from "./tools";
+import { registerTools } from "mcp-tools";
 
 const main = async (): Promise<void> => {
   const config = loadMcpConfig();
