@@ -8,6 +8,12 @@ export class FunnelStat {
   @PrimaryColumn({ type: "varchar", length: 64 })
   metric!: string;
 
+  @PrimaryColumn({ type: "varchar", length: 36, default: "" })
+  pageId!: string;
+
+  @PrimaryColumn({ type: "varchar", length: 36, default: "" })
+  monitorId!: string;
+
   @Column({ type: "bigint", default: 0 })
   value!: string;
 }

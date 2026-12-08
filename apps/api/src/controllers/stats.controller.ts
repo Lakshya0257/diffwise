@@ -8,7 +8,7 @@ export const statsControllers = () => {
   const getFunnel = asyncHandler(async (req, res) => {
     const requested = Number(req.query.days ?? 7);
     const days = Number.isFinite(requested) && requested > 0 ? Math.min(MAX_DAYS, Math.floor(requested)) : 7;
-    const stats = await statsService().getFunnel(days);
+    const stats = await statsService().getFunnel(res.locals.accountId as string, days);
     return void responseLib.sendResponse(res, stats, null, 200);
   });
 

@@ -75,8 +75,9 @@ describe("SqliteStore", () => {
 
   it("accumulates funnel stats and caches verdicts", async () => {
     const store = new SqliteStore(":memory:");
-    await store.incrementStats([["checks", 3], ["changed", 1]]);
-    await store.incrementStats([["checks", 2]]);
+    const scope = { pageId: "p1", monitorId: null };
+    await store.incrementStats([{ metric: "checks", value: 3, ...scope }, { metric: "changed", value: 1, ...scope }]);
+    await store.incrementStats([{ metric: "checks", value: 2, ...scope }]);
     const day = new Date().toISOString().slice(0, 10);
     expect(store.statRows(day).sort((a, b) => a.metric.localeCompare(b.metric))).toEqual([
       { day, metric: "changed", total: 1 },

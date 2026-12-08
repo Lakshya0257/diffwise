@@ -1,5 +1,5 @@
 import type { DailyPoint, FunnelMetric, FunnelSnapshot, StatsView } from "@tripwire/types";
-import type { EngineStore } from "./types";
+import type { EngineStore, StatEntry, StatScope } from "./types";
 
 export const FUNNEL_METRICS: FunnelMetric[] = [
   "checks", "robots_blocked", "fetch_failed", "not_modified", "baselined", "unchanged", "noise_only", "changed",
@@ -48,24 +48,31 @@ export const toStatsView = (days: number, rows: ReadonlyArray<StatRow>, now = ne
   };
 };
 
+export const pageScope = (pageId: string): StatScope => ({ pageId, monitorId: null });
+
+export const monitorScope = (pageId: string | null, monitorId: string): StatScope => ({ pageId, monitorId });
+
 export class FunnelRecorder {
-  private readonly pending = new Map<FunnelMetric, number>();
+  private readonly pending = new Map<string, StatEntry>();
 
   constructor(private readonly store: Pick<EngineStore, "incrementStats">) {}
 
-  increment(metric: FunnelMetric, by = 1): void {
+  increment(metric: FunnelMetric, scope: StatScope, by = 1): void {
     if (by <= 0) return;
-    this.pending.set(metric, (this.pending.get(metric) ?? 0) + by);
+    const key = `${scope.pageId ?? ""}|${scope.monitorId ?? ""}|${metric}`;
+    const current = this.pending.get(key);
+    if (current) current.value += by;
+    else this.pending.set(key, { metric, value: by, pageId: scope.pageId, monitorId: scope.monitorId });
   }
 
   async flush(): Promise<void> {
     if (this.pending.size === 0) return;
-    const entries = [...this.pending.entries()];
+    const entries = [...this.pending.values()];
     this.pending.clear();
     try {
       await this.store.incrementStats(entries);
     } catch (error) {
-      for (const [metric, value] of entries) this.increment(metric, value);
+      for (const entry of entries) this.increment(entry.metric, entry, entry.value);
       throw error;
     }
   }

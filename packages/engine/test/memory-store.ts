@@ -1,6 +1,6 @@
 import type { FunnelMetric, Verdict } from "@tripwire/types";
 import { randomUUID } from "node:crypto";
-import type { EngineStore, EventRecord, MonitorRecord, NewEvent, PageState, PageUpdate } from "../src";
+import type { EngineStore, EventRecord, MonitorRecord, NewEvent, PageState, PageUpdate, StatEntry } from "../src";
 
 export class MemoryStore implements EngineStore {
   readonly pages = new Map<string, PageState & PageUpdate>();
@@ -8,6 +8,7 @@ export class MemoryStore implements EngineStore {
   readonly events: EventRecord[] = [];
   readonly verdicts = new Map<string, Verdict>();
   readonly stats = new Map<FunnelMetric, number>();
+  readonly scoped: StatEntry[] = [];
 
   addPage(url: string): PageState {
     const page: PageState = {
@@ -78,7 +79,10 @@ export class MemoryStore implements EngineStore {
     return event;
   }
 
-  async incrementStats(entries: Array<[FunnelMetric, number]>): Promise<void> {
-    for (const [metric, value] of entries) this.stats.set(metric, (this.stats.get(metric) ?? 0) + value);
+  async incrementStats(entries: StatEntry[]): Promise<void> {
+    for (const entry of entries) {
+      this.scoped.push(entry);
+      this.stats.set(entry.metric, (this.stats.get(entry.metric) ?? 0) + entry.value);
+    }
   }
 }

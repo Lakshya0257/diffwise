@@ -1,5 +1,14 @@
-import type { FunnelMetric, Verdict } from "@tripwire/types";
-import { type EngineStore, type EventRecord, type MonitorRecord, type NewEvent, type PageState, type PageUpdate, toWebhookPayload } from "engine";
+import type { Verdict } from "@tripwire/types";
+import {
+  type EngineStore,
+  type EventRecord,
+  type MonitorRecord,
+  type NewEvent,
+  type PageState,
+  type PageUpdate,
+  type StatEntry,
+  toWebhookPayload,
+} from "engine";
 import { ChangeEvent, Delivery, FunnelStat, Monitor, Page, pgService, rowsOf, VerdictCache } from "postgres-lib";
 import type { QueryDeepPartialEntity } from "typeorm/query-builder/QueryPartialEntity";
 import dataSource from "@/config/database";
@@ -97,13 +106,15 @@ export const createPostgresStore = (): EngineStore => {
       });
     },
 
-    async incrementStats(entries: Array<[FunnelMetric, number]>): Promise<void> {
+    async incrementStats(entries: StatEntry[]): Promise<void> {
       if (entries.length === 0) return;
-      const values = entries.map((_, index) => `(current_date, $${index * 2 + 1}, $${index * 2 + 2})`).join(", ");
+      const values = entries
+        .map((_, index) => `(current_date, $${index * 4 + 1}, $${index * 4 + 2}, $${index * 4 + 3}, $${index * 4 + 4})`)
+        .join(", ");
       await stats().query(
-        `insert into funnel_stats (day, metric, value) values ${values}
-         on conflict (day, metric) do update set value = funnel_stats.value + excluded.value`,
-        entries.flat(),
+        `insert into funnel_stats (day, metric, "pageId", "monitorId", value) values ${values}
+         on conflict (day, metric, "pageId", "monitorId") do update set value = funnel_stats.value + excluded.value`,
+        entries.flatMap((entry) => [entry.metric, entry.pageId ?? "", entry.monitorId ?? "", entry.value]),
       );
     },
   };

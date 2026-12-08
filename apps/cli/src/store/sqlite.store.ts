@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { DatabaseSync as Database, SQLInputValue } from "node:sqlite";
-import type { ChangeEventView, FunnelMetric, GoalSpec, MonitorStatus, Verdict } from "@tripwire/types";
-import type { EngineStore, EventRecord, MonitorRecord, NewEvent, PageState, PageUpdate } from "engine";
+import type { ChangeEventView, GoalSpec, MonitorStatus, Verdict } from "@tripwire/types";
+import type { EngineStore, EventRecord, MonitorRecord, NewEvent, PageState, PageUpdate, StatEntry } from "engine";
 import { SCHEMA } from "./schema";
 
 type Row = Record<string, SQLInputValue>;
@@ -226,13 +226,13 @@ export class SqliteStore implements EngineStore {
     return toEvent(row);
   }
 
-  async incrementStats(entries: Array<[FunnelMetric, number]>): Promise<void> {
+  async incrementStats(entries: StatEntry[]): Promise<void> {
     const statement = this.db.prepare(
       "insert into stats (day, metric, value) values (?, ?, ?) on conflict (day, metric) do update set value = value + excluded.value",
     );
     const day = today();
     this.transaction(() => {
-      for (const [metric, value] of entries) statement.run(day, metric, value);
+      for (const entry of entries) statement.run(day, entry.metric, entry.value);
     });
   }
 

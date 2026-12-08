@@ -17,7 +17,7 @@ import type { HostRateLimiter, PageFetcher, PageFetchResult, RobotsPolicy } from
 import { FetchError, mapWithConcurrency, sleep, withJitter } from "utils";
 import { describeDiff, toEventChanges } from "./event-mapper";
 import { RelevanceUnavailableError, type RelevanceEvaluator } from "./relevance";
-import type { FunnelRecorder } from "./stats";
+import { type FunnelRecorder, monitorScope, pageScope } from "./stats";
 import type { CheckReport, EngineConfig, EngineHooks, EngineLogger, EngineStore, MonitorRecord, PageState, PageUpdate } from "./types";
 
 const MONITOR_EVALUATION_CONCURRENCY = 4;
@@ -78,7 +78,7 @@ export const createChecker = (deps: CheckerDeps) => {
   const handleFailure = async (page: PageState, error: unknown): Promise<void> => {
     const failures = page.consecutiveFailures + 1;
     const message = error instanceof Error ? error.message : "Unknown error";
-    stats.increment(message === ROBOTS_BLOCKED ? "robots_blocked" : "fetch_failed");
+    stats.increment(message === ROBOTS_BLOCKED ? "robots_blocked" : "fetch_failed", pageScope(page.id));
     const nextCheckAt = secondsFromNow(withJitter(failureBackoffSec(failures, intervalBounds(page)), 0.1));
     await store.updatePage(page.id, {
       consecutiveFailures: failures,
@@ -95,7 +95,7 @@ export const createChecker = (deps: CheckerDeps) => {
     const probe = await fetchHtml(page, false);
     const second = probe.kind === "ok" ? extractBlocks(probe.html) : first;
     const noise = learnFromProbe(page.noise, first, second);
-    stats.increment("baselined");
+    stats.increment("baselined", pageScope(page.id));
     const schedule = scheduleNext(page, page.observations);
     await store.updatePage(page.id, {
       blocks: second,
@@ -129,7 +129,7 @@ export const createChecker = (deps: CheckerDeps) => {
     const monitors = await store.activeMonitorsForPage(page.id);
     return mapWithConcurrency(monitors, MONITOR_EVALUATION_CONCURRENCY, async (monitor) => ({
       monitor,
-      outcome: await deps.relevance.evaluate(monitor, page.url, diff),
+      outcome: await deps.relevance.evaluate(monitor, page, diff),
     }));
   };
 
@@ -143,7 +143,7 @@ export const createChecker = (deps: CheckerDeps) => {
       stage: outcome.stage,
       changes: toEventChanges(outcome.matchedDiff),
     });
-    stats.increment("alerts");
+    stats.increment("alerts", monitorScope(page.id, monitor.id));
     if (deps.hooks.onEvent) {
       await Promise.resolve(deps.hooks.onEvent(event, monitor)).catch((error: unknown) =>
         logger.error({ err: error, eventId: event.id }, "event hook failed"),
@@ -152,7 +152,7 @@ export const createChecker = (deps: CheckerDeps) => {
   };
 
   const run = async (page: PageState): Promise<void> => {
-    stats.increment("checks");
+    stats.increment("checks", pageScope(page.id));
     let result: PageFetchResult;
     try {
       result = await fetchHtml(page, page.blocks !== null);
@@ -162,7 +162,7 @@ export const createChecker = (deps: CheckerDeps) => {
     }
 
     if (result.kind === "not_modified") {
-      stats.increment("not_modified");
+      stats.increment("not_modified", pageScope(page.id));
       await recordUnchanged(page, "not_modified", {});
       return;
     }
@@ -186,12 +186,12 @@ export const createChecker = (deps: CheckerDeps) => {
     if (!diff || isEmptyDiff(diff)) {
       const rawChanged = fingerprintBlocks(current) !== fingerprintBlocks(page.blocks);
       const kind = rawChanged ? "noise_only" : "unchanged";
-      stats.increment(kind);
+      stats.increment(kind, pageScope(page.id));
       await recordUnchanged(page, kind, { blocks: current, fingerprint, etag: result.etag, lastModified: result.lastModified });
       return;
     }
 
-    stats.increment("changed");
+    stats.increment("changed", pageScope(page.id));
     let outcomes: Array<{ monitor: MonitorRecord; outcome: RelevanceOutcome }>;
     try {
       outcomes = await evaluateMonitors(page, diff);
@@ -204,9 +204,9 @@ export const createChecker = (deps: CheckerDeps) => {
       return;
     }
 
-    if (outcomes.some(({ outcome }) => outcome.stage !== "lexical")) stats.increment("matched_changes");
-    if (outcomes.some(({ outcome }) => outcome.stage === "judge" || outcome.stage === "escalation")) stats.increment("judged_changes");
-    if (outcomes.some(({ outcome }) => outcome.verdict.relevant)) stats.increment("alerted_changes");
+    if (outcomes.some(({ outcome }) => outcome.stage !== "lexical")) stats.increment("matched_changes", pageScope(page.id));
+    if (outcomes.some(({ outcome }) => outcome.stage === "judge" || outcome.stage === "escalation")) stats.increment("judged_changes", pageScope(page.id));
+    if (outcomes.some(({ outcome }) => outcome.verdict.relevant)) stats.increment("alerted_changes", pageScope(page.id));
 
     const relevantKeys = new Set<string>();
     let alerts = 0;

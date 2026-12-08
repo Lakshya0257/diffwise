@@ -1,4 +1,4 @@
-import type { FunnelRecorder } from "engine";
+import { type FunnelRecorder, monitorScope } from "engine";
 import { Delivery, pgService, rowsOf } from "postgres-lib";
 import { logger, signWebhook, WEBHOOK_SIGNATURE_HEADER, withJitter } from "utils";
 import { workerConfig } from "@/config";
@@ -33,7 +33,7 @@ export const deliveryService = (stats: FunnelRecorder) => {
   };
 
   const markFailed = async (delivery: Delivery, status: number | null, error: string): Promise<void> => {
-    stats.increment("webhooks_failed");
+    stats.increment("webhooks_failed", monitorScope(null, delivery.monitorId));
     await getRepository().update(delivery.id, {
       status: "failed",
       attempts: delivery.attempts + 1,
@@ -79,7 +79,7 @@ export const deliveryService = (stats: FunnelRecorder) => {
         workerConfig.delivery.timeoutMs,
       );
       if (response.status >= 200 && response.status < 300) {
-        stats.increment("webhooks_delivered");
+        stats.increment("webhooks_delivered", monitorScope(null, delivery.monitorId));
         await getRepository().update(delivery.id, {
           status: "succeeded",
           attempts: delivery.attempts + 1,

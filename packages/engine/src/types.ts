@@ -74,6 +74,16 @@ export interface EventRecord {
   detectedAt: Date;
 }
 
+export interface StatScope {
+  pageId: string | null;
+  monitorId: string | null;
+}
+
+export interface StatEntry extends StatScope {
+  metric: FunnelMetric;
+  value: number;
+}
+
 export interface EngineStore {
   claimDuePages(limit: number, leaseSec: number): Promise<PageState[]>;
   updatePage(id: string, update: PageUpdate): Promise<void>;
@@ -82,7 +92,7 @@ export interface EngineStore {
   putVerdict(key: string, verdict: Verdict): Promise<void>;
   pruneVerdicts(olderThanDays: number): Promise<void>;
   recordEvent(event: NewEvent): Promise<EventRecord>;
-  incrementStats(entries: Array<[FunnelMetric, number]>): Promise<void>;
+  incrementStats(entries: StatEntry[]): Promise<void>;
 }
 
 export interface EngineLogger {

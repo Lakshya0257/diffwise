@@ -88,6 +88,8 @@ describe("engine pipeline", () => {
     expect(store.stats.get("changed")).toBe(1);
     expect(store.stats.get("alerted_changes")).toBe(1);
     expect(store.page(page.id).observations).toHaveLength(3);
+    expect(store.scoped.filter((entry) => entry.metric === "checks").every((entry) => entry.pageId === page.id && entry.monitorId === null)).toBe(true);
+    expect(store.scoped.find((entry) => entry.metric === "alerts")).toMatchObject({ pageId: page.id, monitorId: "m1", value: 1 });
   });
 
   it("drops changes that do not match the goal", async () => {
