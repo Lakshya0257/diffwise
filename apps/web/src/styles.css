@@ -240,6 +240,12 @@ a {
   background: var(--surface-2);
 }
 
+.kpi-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
 .kpi-label {
   color: var(--muted);
   font-size: 12px;

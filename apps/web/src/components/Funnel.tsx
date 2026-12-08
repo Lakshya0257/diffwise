@@ -21,9 +21,9 @@ const stagesOf = (stats: StatsView): Stage[] => {
     { label: "Checks", hint: "pages fetched", value: f.checks, tone: "base" },
     { label: "Bytes changed", hint: "raw page differed", value: f.changed + f.noise_only, tone: "base" },
     { label: "Real changes", hint: "after learned noise filter", value: f.changed, tone: "base" },
-    { label: "Keyword match", hint: "goal prefilter passed", value: f.lexical_pass, tone: "base" },
-    { label: "LLM calls", hint: "judge + escalations", value: f.judge_calls + f.escalations, tone: "warn" },
-    { label: "Alerts", hint: "events delivered", value: f.alerts, tone: "accent" },
+    { label: "Goal match", hint: "keyword prefilter passed", value: f.matched_changes, tone: "base" },
+    { label: "Sent to a model", hint: "judged by an LLM", value: f.judged_changes, tone: "warn" },
+    { label: "Alerted", hint: "relevant to a goal", value: f.alerted_changes, tone: "accent" },
   ];
 };
 
@@ -93,9 +93,15 @@ export const Funnel = ({ stats, days, onDaysChange }: Props) => {
               {stats && stats.funnel.checks > 0 ? usd((stats.llmCostUsd / stats.funnel.checks) * 1000) : "—"}
             </span>
           </div>
-          <div className="kpi">
-            <span className="kpi-label">Model calls</span>
-            <span className="kpi-value">{stats ? compactNumber(llmCalls) : "—"}</span>
+          <div className="kpi-split">
+            <div className="kpi">
+              <span className="kpi-label">Model calls</span>
+              <span className="kpi-value">{stats ? compactNumber(llmCalls) : "—"}</span>
+            </div>
+            <div className="kpi">
+              <span className="kpi-label">Alerts sent</span>
+              <span className="kpi-value">{stats ? compactNumber(stats.funnel.alerts) : "—"}</span>
+            </div>
           </div>
         </div>
       </div>

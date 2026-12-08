@@ -171,6 +171,13 @@ export const checkService = () => {
       return;
     }
 
+    const passedLexical = outcomes.filter(({ outcome }) => outcome.stage !== "lexical");
+    const usedModel = outcomes.some(({ outcome }) => outcome.costMicroUsd > 0 || outcome.stage === "judge" || outcome.stage === "escalation");
+    const alerted = outcomes.some(({ outcome }) => outcome.verdict.relevant);
+    if (passedLexical.length > 0) stats.increment("matched_changes");
+    if (usedModel) stats.increment("judged_changes");
+    if (alerted) stats.increment("alerted_changes");
+
     const relevantKeys = new Set<string>();
     for (const { monitor, outcome } of outcomes) {
       if (!outcome.verdict.relevant) continue;
