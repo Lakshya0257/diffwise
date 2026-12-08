@@ -54,7 +54,7 @@ export class Monitor {
   @Column({ type: "varchar", length: 16, default: "active" })
   status!: MonitorStatus;
 
-  @CreateDateColumn({ type: "timestamptz" })
+  @CreateDateColumn({ type: "timestamptz", precision: 3 })
   createdAt!: Date;
 
   @UpdateDateColumn({ type: "timestamptz" })

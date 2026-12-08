@@ -40,6 +40,6 @@ export class ChangeEvent {
   @Column({ type: "jsonb" })
   changes!: EventChanges;
 
-  @CreateDateColumn({ type: "timestamptz" })
+  @CreateDateColumn({ type: "timestamptz", precision: 3 })
   detectedAt!: Date;
 }
