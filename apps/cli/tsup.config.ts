@@ -4,7 +4,7 @@ export default defineConfig({
   entry: ["src/index.ts"],
   format: ["cjs"],
   clean: true,
-  sourcemap: true,
+  sourcemap: false,
   outDir: "dist",
   target: "node22",
   platform: "node",

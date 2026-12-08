@@ -5,8 +5,10 @@ Semantic web change monitoring for AI agents.
 Tell Diffwise which page to watch and what you care about, in plain language. It fetches the page on an adaptive schedule, throws away layout noise, and only wakes a language model when a change has a real chance of mattering. Relevant changes arrive as signed webhooks, through a polling API, or as MCP tools your agent can call.
 
 ```
-1,000,000 checks → 41,000 bytes changed → 2,900 real changes → 140 model calls → 9 alerts
+fetched → bytes differed → survived noise filter → matched a goal → judged by a model → alerted
 ```
+
+Each arrow drops most of what reaches it, so the expensive stages only see a small remainder.
 
 ## Why it is cheap
 
@@ -34,11 +36,8 @@ Three more mechanisms keep the bill flat as usage grows:
 The `diffwise` CLI runs the whole engine on your machine and keeps its state in one SQLite file (`~/.diffwise/diffwise.db`), using the SQLite built into Node 22.13+.
 
 ```bash
-pnpm install && pnpm build
-alias diffwise="node $PWD/apps/cli/dist/index.js"
-
 export QUBRID_API_KEY=...
-diffwise watch https://example.com/pricing --goal "price or plan limit changes"
+npx diffwise watch https://example.com/pricing --goal "price or plan limit changes"
 ```
 
 ```
@@ -252,4 +251,4 @@ pnpm type-check
 
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).

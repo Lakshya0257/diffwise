@@ -1,17 +1,41 @@
 {
   "name": "diffwise",
   "version": "0.1.0",
-  "description": "Watch any web page for changes that matter, from your terminal or your AI agent. No server or database needed.",
+  "description": "Watch any web page for changes that matter. Learns page noise, filters by your goal, and only calls an LLM when it has to. CLI and MCP server, no server or database needed.",
   "license": "MIT",
+  "author": "Lakshya0257",
+  "homepage": "https://github.com/Lakshya0257/diffwise#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakshya0257/diffwise.git",
+    "directory": "apps/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/Lakshya0257/diffwise/issues"
+  },
   "bin": {
     "diffwise": "dist/index.js"
   },
   "main": "dist/index.js",
-  "files": ["dist"],
+  "files": [
+    "dist/index.js",
+    "README.md",
+    "LICENSE"
+  ],
   "engines": {
     "node": ">=22.13.0"
   },
-  "keywords": ["monitoring", "change-detection", "ai-agents", "mcp", "web", "llm"],
+  "keywords": [
+    "change-detection",
+    "web-monitoring",
+    "diff",
+    "ai-agents",
+    "mcp",
+    "llm",
+    "deepseek",
+    "scraping",
+    "cli"
+  ],
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsc --noEmit && tsup",
