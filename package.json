@@ -18,7 +18,8 @@
     "start:mcp": "pnpm --filter mcp start",
     "test": "pnpm -r --if-present test",
     "clean": "pnpm -r clean",
-    "type-check": "pnpm -r type-check"
+    "type-check": "pnpm -r type-check",
+    "tripwire": "node apps/cli/dist/index.js"
   },
   "devDependencies": {
     "@types/node": "^22.15.29",
@@ -29,7 +30,7 @@
     "vitest": "^3.2.0"
   },
   "engines": {
-    "node": ">=20.0.0",
+    "node": ">=22.13.0",
     "pnpm": ">=8.0.0"
   },
   "packageManager": "pnpm@10.15.0"

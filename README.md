@@ -29,15 +29,75 @@ Three more mechanisms keep the bill flat as usage grows:
 - **Adaptive scheduling.** Each page's change rate is estimated with a recency-weighted Poisson model and the next check is placed where the probability of a change reaches a target. Static pages are visited rarely, busy pages often.
 - **Shared fetches.** Monitors on the same URL share one page row. A thousand agents watching one pricing page cost one fetch.
 
+## Standalone: no server, no database setup
+
+The `tripwire` CLI runs the whole engine on your machine and keeps its state in one SQLite file (`~/.tripwire/tripwire.db`), using the SQLite built into Node 22.13+.
+
+```bash
+pnpm install && pnpm build
+alias tripwire="node $PWD/apps/cli/dist/index.js"
+
+export QUBRID_API_KEY=...
+tripwire watch https://example.com/pricing --goal "price or plan limit changes"
+```
+
+```
+✓ baseline example.com/pricing · ignoring 2 noisy regions · next check in 12m
+· only noise changed example.com/pricing · next check in 31m
+
+● 14:02:11  example.com/pricing  high
+  Pro plan price changed from $49/mo to $39/mo.
+  Pricing › Pro  $49/mo → $39/mo
+  decided by judge model · confidence 100%
+```
+
+| Command | What it does |
+| --- | --- |
+| `tripwire watch <url> --goal "…"` | add a monitor and start watching in the foreground |
+| `tripwire add <url> --goal "…"` | add a monitor without starting |
+| `tripwire run` | watch every active monitor |
+| `tripwire list` | list monitors |
+| `tripwire events [--follow]` | show detected changes, optionally live |
+| `tripwire pause \| resume \| remove <id>` | manage a monitor by id or id prefix |
+| `tripwire stats [--days 7]` | print the check funnel |
+| `tripwire mcp` | run as an MCP server; checks run in the background |
+
+Changes can go anywhere without running a server:
+
+- `--webhook https://…` posts signed events, retried with backoff.
+- `--exec "<command>"` runs a command per change with the event JSON on stdin and `TRIPWIRE_EVENT_*` variables set, for example `--exec 'jq -r .summary | say'` or a Slack curl.
+- `--json` prints one JSON object per line for piping into other tools.
+
+Without any model key, tripwire still works: it falls back to keyword rules and reports matching changes with a rule-based summary. Use `--no-llm` to force that mode.
+
+### Use it from Claude Desktop, Cursor or any MCP client
+
+```json
+{
+  "mcpServers": {
+    "tripwire": {
+      "command": "node",
+      "args": ["/path/to/tripwire/apps/cli/dist/index.js", "mcp"],
+      "env": { "QUBRID_API_KEY": "…" }
+    }
+  }
+}
+```
+
+The agent gets `create_monitor`, `list_monitors`, `get_monitor_events`, `poll_events`, `set_monitor_status`, `delete_monitor` and `get_funnel_stats`, and checks keep running for as long as the client keeps the server open.
+
 ## Repository layout
 
 ```
 apps/
+  cli/        standalone tripwire CLI and local MCP server on SQLite
   api/        Express API: monitors, events, stats, API keys
-  worker/     check loop and webhook delivery loop
-  mcp/        MCP server so agents can create monitors and poll events
+  worker/     hosted check engine and webhook delivery on PostgreSQL
+  mcp/        MCP server for the hosted API
   web/        React dashboard with the live funnel
 packages/
+  engine/        storage-agnostic check pipeline shared by the CLI and the worker
+  mcp-tools/     MCP tool definitions shared by the local and hosted servers
   postgres-lib/  TypeORM entities and table operations
   crawler-lib/   SSRF-safe HTTP client, robots.txt, per-host politeness
   change-lib/    block extraction, diff, noise model, scheduler, goal matcher
@@ -47,9 +107,13 @@ packages/
   types/         shared types
 ```
 
-## Quick start
+## Hosted stack
 
-Requirements: Node 20+, pnpm 8+, PostgreSQL 13+.
+For many users and many pages, run the API, workers and dashboard on PostgreSQL. Workers coordinate through row leases, so they scale horizontally, and webhooks are delivered from a durable queue.
+
+### Quick start
+
+Requirements: Node 22.13+, pnpm 8+, PostgreSQL 13+.
 
 ```bash
 pnpm install
@@ -68,7 +132,7 @@ pnpm dev:web
 
 `account:create` prints an API key. Open the dashboard on http://localhost:5173 and connect with it.
 
-With Docker:
+#### With Docker
 
 ```bash
 docker compose up --build
@@ -99,7 +163,9 @@ LLM_PRICING={"deepseek-ai:DeepSeek-V4-Flash":{"input":<usd per 1M input>,"output
 
 `LLM_PRICING` holds your provider's USD prices per million tokens and feeds the spend figures in the funnel. Models without a price are counted as free. Set `LLM_ENABLED=false` to run with the keyword prefilter only; matching changes are then reported with a rule-based summary.
 
-## API
+DeepSeek's reasoning mode is turned off for the goal compiler and the fast judge, which keeps them at a few seconds per call, and turned on only for escalations.
+
+### API
 
 Every request needs `x-api-key: tw_…`. Responses use `{ "status": "success" | "error", "data": … }`.
 
@@ -120,7 +186,7 @@ curl -X POST localhost:8080/v1/monitors \
   -d '{"url":"https://example.com/pricing","goal":"Price or plan limit changes","webhookUrl":"https://agent.example.com/hooks"}'
 ```
 
-## Webhooks
+### Webhooks
 
 Each delivery is a `change.detected` JSON payload with the summary, importance, confidence, the stage that decided it and the changed text. Requests carry `tripwire-signature: t=<unix>,v1=<hex>` where `v1` is `HMAC-SHA256(secret, "<t>.<body>")`. The secret is returned once when the monitor is created.
 
@@ -132,7 +198,7 @@ const ok = verifyWebhookSignature(secret, request.headers["tripwire-signature"],
 
 Failed deliveries are retried with exponential backoff up to `DELIVERY_MAX_ATTEMPTS`. A `410 Gone` stops retries.
 
-## MCP
+### Hosted MCP
 
 ```json
 {
