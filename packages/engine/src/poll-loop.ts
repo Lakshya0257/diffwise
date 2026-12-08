@@ -1,4 +1,5 @@
-import { logger, sleep } from "utils";
+import { sleep } from "utils";
+import type { EngineLogger } from "./types";
 
 export interface PollLoopOptions<T> {
   name: string;
@@ -7,6 +8,7 @@ export interface PollLoopOptions<T> {
   claim: (limit: number) => Promise<T[]>;
   handle: (item: T) => Promise<void>;
   describe: (item: T) => Record<string, unknown>;
+  logger: EngineLogger;
 }
 
 export class PollLoop<T> {
@@ -38,7 +40,7 @@ export class PollLoop<T> {
       try {
         items = await this.options.claim(capacity);
       } catch (error) {
-        logger.error({ err: error, loop: this.options.name }, "claim failed");
+        this.options.logger.error({ err: error, loop: this.options.name }, "claim failed");
       }
       for (const item of items) this.track(item);
       if (items.length < capacity) await sleep(this.options.pollIntervalMs, signal);
@@ -48,7 +50,9 @@ export class PollLoop<T> {
   private track(item: T): void {
     const task = this.options
       .handle(item)
-      .catch((error: unknown) => logger.error({ err: error, loop: this.options.name, ...this.options.describe(item) }, "task failed"))
+      .catch((error: unknown) =>
+        this.options.logger.error({ err: error, loop: this.options.name, ...this.options.describe(item) }, "task failed"),
+      )
       .finally(() => this.inflight.delete(task));
     this.inflight.add(task);
   }

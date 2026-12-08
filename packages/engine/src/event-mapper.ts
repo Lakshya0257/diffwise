@@ -1,5 +1,5 @@
 import type { BlockDiff, EventChanges, WebhookPayload } from "@tripwire/types";
-import type { ChangeEvent, Monitor } from "postgres-lib";
+import type { EventRecord, MonitorRecord } from "./types";
 
 const MAX_ITEMS = 50;
 const MAX_TEXT = 2000;
@@ -26,7 +26,7 @@ export const describeDiff = (diff: BlockDiff): string => {
   return "Page content changed";
 };
 
-export const toWebhookPayload = (event: ChangeEvent, monitor: Pick<Monitor, "id" | "goal">): WebhookPayload => ({
+export const toWebhookPayload = (event: EventRecord, monitor: Pick<MonitorRecord, "id" | "goal">): WebhookPayload => ({
   id: event.id,
   type: "change.detected",
   createdAt: event.detectedAt.toISOString(),

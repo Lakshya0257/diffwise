@@ -50,6 +50,9 @@ importers:
       dotenv:
         specifier: ^17.2.0
         version: 17.4.2
+      engine:
+        specifier: workspace:*
+        version: link:../../packages/engine
       express:
         specifier: ^5.1.0
         version: 5.3.0
@@ -130,15 +133,15 @@ importers:
       ai-caller:
         specifier: workspace:*
         version: link:../../packages/ai-caller
-      change-lib:
-        specifier: workspace:*
-        version: link:../../packages/change-lib
       crawler-lib:
         specifier: workspace:*
         version: link:../../packages/crawler-lib
       dotenv:
         specifier: ^17.2.0
         version: 17.4.2
+      engine:
+        specifier: workspace:*
+        version: link:../../packages/engine
       pg:
         specifier: ^8.16.0
         version: 8.23.1
@@ -211,6 +214,24 @@ importers:
       undici:
         specifier: ^7.10.0
         version: 7.30.5
+      utils:
+        specifier: workspace:*
+        version: link:../utils
+
+  packages/engine:
+    dependencies:
+      '@tripwire/types':
+        specifier: workspace:*
+        version: link:../types
+      ai-caller:
+        specifier: workspace:*
+        version: link:../ai-caller
+      change-lib:
+        specifier: workspace:*
+        version: link:../change-lib
+      crawler-lib:
+        specifier: workspace:*
+        version: link:../crawler-lib
       utils:
         specifier: workspace:*
         version: link:../utils
