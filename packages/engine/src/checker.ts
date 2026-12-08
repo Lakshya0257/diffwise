@@ -18,7 +18,7 @@ import { FetchError, mapWithConcurrency, sleep, withJitter } from "utils";
 import { describeDiff, toEventChanges } from "./event-mapper";
 import { RelevanceUnavailableError, type RelevanceEvaluator } from "./relevance";
 import type { FunnelRecorder } from "./stats";
-import type { EngineConfig, EngineHooks, EngineLogger, EngineStore, MonitorRecord, PageState, PageUpdate } from "./types";
+import type { CheckReport, EngineConfig, EngineHooks, EngineLogger, EngineStore, MonitorRecord, PageState, PageUpdate } from "./types";
 
 const MONITOR_EVALUATION_CONCURRENCY = 4;
 const ROBOTS_BLOCKED = "Blocked by robots.txt";
@@ -39,6 +39,14 @@ const secondsFromNow = (seconds: number): Date => new Date(Date.now() + seconds 
 
 export const createChecker = (deps: CheckerDeps) => {
   const { store, config, stats, logger } = deps;
+
+  const report = (page: PageState, kind: CheckReport["kind"], extra: Omit<CheckReport, "page" | "kind"> = {}): void => {
+    try {
+      deps.hooks.onCheck?.({ page: { id: page.id, url: page.url }, kind, ...extra });
+    } catch (error) {
+      logger.error({ err: error, pageId: page.id }, "check hook failed");
+    }
+  };
 
   const intervalBounds = (page: PageState) => ({
     minSec: config.schedule.minIntervalSec,
@@ -71,12 +79,14 @@ export const createChecker = (deps: CheckerDeps) => {
     const failures = page.consecutiveFailures + 1;
     const message = error instanceof Error ? error.message : "Unknown error";
     stats.increment(message === ROBOTS_BLOCKED ? "robots_blocked" : "fetch_failed");
+    const nextCheckAt = secondsFromNow(withJitter(failureBackoffSec(failures, intervalBounds(page)), 0.1));
     await store.updatePage(page.id, {
       consecutiveFailures: failures,
       lastError: message.slice(0, 500),
       status: failures >= config.checks.failureLimit ? "failed" : "active",
-      nextCheckAt: secondsFromNow(withJitter(failureBackoffSec(failures, intervalBounds(page)), 0.1)),
+      nextCheckAt,
     });
+    report(page, "failed", { error: message, nextCheckAt });
     logger.warn({ pageId: page.id, url: page.url, failures, err: message }, "page check failed");
   };
 
@@ -86,6 +96,7 @@ export const createChecker = (deps: CheckerDeps) => {
     const second = probe.kind === "ok" ? extractBlocks(probe.html) : first;
     const noise = learnFromProbe(page.noise, first, second);
     stats.increment("baselined");
+    const schedule = scheduleNext(page, page.observations);
     await store.updatePage(page.id, {
       blocks: second,
       noise,
@@ -95,20 +106,23 @@ export const createChecker = (deps: CheckerDeps) => {
       consecutiveFailures: 0,
       lastError: null,
       lastCheckedAt: new Date(),
-      ...scheduleNext(page, page.observations),
+      ...schedule,
     });
+    report(page, "baselined", { learnedNoise: Object.keys(noise).length, nextCheckAt: schedule.nextCheckAt });
   };
 
-  const recordUnchanged = async (page: PageState, patch: PageUpdate): Promise<void> => {
+  const recordUnchanged = async (page: PageState, kind: CheckReport["kind"], patch: PageUpdate): Promise<void> => {
     const observations = observe(page, false);
+    const schedule = scheduleNext(page, observations);
     await store.updatePage(page.id, {
       ...patch,
       observations,
       consecutiveFailures: 0,
       lastError: null,
       lastCheckedAt: new Date(),
-      ...scheduleNext(page, observations),
+      ...schedule,
     });
+    report(page, kind, { nextCheckAt: schedule.nextCheckAt });
   };
 
   const evaluateMonitors = async (page: PageState, diff: BlockDiff) => {
@@ -149,7 +163,7 @@ export const createChecker = (deps: CheckerDeps) => {
 
     if (result.kind === "not_modified") {
       stats.increment("not_modified");
-      await recordUnchanged(page, {});
+      await recordUnchanged(page, "not_modified", {});
       return;
     }
 
@@ -171,8 +185,9 @@ export const createChecker = (deps: CheckerDeps) => {
 
     if (!diff || isEmptyDiff(diff)) {
       const rawChanged = fingerprintBlocks(current) !== fingerprintBlocks(page.blocks);
-      stats.increment(rawChanged ? "noise_only" : "unchanged");
-      await recordUnchanged(page, { blocks: current, fingerprint, etag: result.etag, lastModified: result.lastModified });
+      const kind = rawChanged ? "noise_only" : "unchanged";
+      stats.increment(kind);
+      await recordUnchanged(page, kind, { blocks: current, fingerprint, etag: result.etag, lastModified: result.lastModified });
       return;
     }
 
@@ -183,7 +198,9 @@ export const createChecker = (deps: CheckerDeps) => {
     } catch (error) {
       if (!(error instanceof RelevanceUnavailableError)) throw error;
       logger.warn({ pageId: page.id, err: error.message }, "relevance unavailable, retrying later");
-      await store.updatePage(page.id, { nextCheckAt: secondsFromNow(config.schedule.minIntervalSec) });
+      const nextCheckAt = secondsFromNow(config.schedule.minIntervalSec);
+      await store.updatePage(page.id, { nextCheckAt });
+      report(page, "deferred", { error: error.message, nextCheckAt });
       return;
     }
 
@@ -192,13 +209,16 @@ export const createChecker = (deps: CheckerDeps) => {
     if (outcomes.some(({ outcome }) => outcome.verdict.relevant)) stats.increment("alerted_changes");
 
     const relevantKeys = new Set<string>();
+    let alerts = 0;
     for (const { monitor, outcome } of outcomes) {
       if (!outcome.verdict.relevant) continue;
+      alerts++;
       for (const key of changedKeys(outcome.matchedDiff)) relevantKeys.add(key);
       await publish(monitor, page, outcome);
     }
     const irrelevantKeys = new Set([...changedKeys(diff)].filter((key) => !relevantKeys.has(key)));
     const observations = observe(page, true);
+    const schedule = scheduleNext(page, observations);
 
     await store.updatePage(page.id, {
       blocks: current,
@@ -211,8 +231,9 @@ export const createChecker = (deps: CheckerDeps) => {
       lastError: null,
       lastCheckedAt: new Date(),
       lastChangedAt: new Date(),
-      ...scheduleNext(page, observations),
+      ...schedule,
     });
+    report(page, "changed", { alerts, nextCheckAt: schedule.nextCheckAt });
   };
 
   return { run };

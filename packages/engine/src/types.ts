@@ -92,8 +92,20 @@ export interface EngineLogger {
   error(payload: object, message: string): void;
 }
 
+export type CheckOutcomeKind = "baselined" | "unchanged" | "noise_only" | "not_modified" | "changed" | "failed" | "deferred";
+
+export interface CheckReport {
+  page: Pick<PageState, "id" | "url">;
+  kind: CheckOutcomeKind;
+  alerts?: number;
+  learnedNoise?: number;
+  error?: string;
+  nextCheckAt?: Date;
+}
+
 export interface EngineHooks {
   onEvent?: (event: EventRecord, monitor: MonitorRecord) => void | Promise<void>;
+  onCheck?: (report: CheckReport) => void;
 }
 
 export interface EngineConfig {
