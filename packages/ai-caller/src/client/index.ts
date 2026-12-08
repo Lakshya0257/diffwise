@@ -4,6 +4,8 @@ import type { z } from "zod";
 import { usageCost } from "../pricing";
 import { type ModelRef, parseModelRef, resolveModel } from "../providers";
 
+(globalThis as { AI_SDK_LOG_WARNINGS?: boolean }).AI_SDK_LOG_WARNINGS = false;
+
 export interface StructuredRequest<S extends z.ZodType> {
   model: string | ModelRef;
   system: string;
@@ -12,13 +14,17 @@ export interface StructuredRequest<S extends z.ZodType> {
   maxTokens: number;
   temperature?: number;
   timeoutMs?: number;
+  reasoning?: boolean;
 }
 
 export type StructuredResult<T> =
   | { ok: true; value: T; usage: LlmUsage }
   | { ok: false; reason: "unparseable" | "truncated"; usage: LlmUsage };
 
-const DEFAULT_TIMEOUT_MS = 60_000;
+const DEFAULT_TIMEOUT_MS = 120_000;
+
+const providerOptionsFor = (ref: ModelRef, reasoning: boolean) =>
+  ref.provider === "deepseek-ai" ? { deepseek: { thinking: { type: reasoning ? "enabled" : "disabled" } } } : undefined;
 
 export const callStructured = async <S extends z.ZodType>(request: StructuredRequest<S>): Promise<StructuredResult<z.infer<S>>> => {
   const ref = typeof request.model === "string" ? parseModelRef(request.model) : request.model;
@@ -29,7 +35,8 @@ export const callStructured = async <S extends z.ZodType>(request: StructuredReq
       prompt: request.prompt,
       output: Output.object({ schema: request.schema }),
       maxOutputTokens: request.maxTokens,
-      temperature: request.temperature ?? 0,
+      temperature: request.reasoning ? undefined : (request.temperature ?? 0),
+      providerOptions: providerOptionsFor(ref, request.reasoning ?? false),
       maxRetries: 2,
       abortSignal: AbortSignal.timeout(request.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     });

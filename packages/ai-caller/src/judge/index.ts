@@ -37,6 +37,7 @@ export const renderDiff = (diff: BlockDiff): string => {
 
 export interface JudgeRequest {
   model: string;
+  reasoning?: boolean;
   goal: string;
   spec: GoalSpec;
   url: string;
@@ -67,7 +68,8 @@ export const judgeChange = async (request: JudgeRequest): Promise<JudgeResult> =
     system: SYSTEM_PROMPT,
     prompt,
     schema: VerdictSchema,
-    maxTokens: 600,
+    maxTokens: request.reasoning ? 4000 : 600,
+    reasoning: request.reasoning ?? false,
   });
   return { verdict: result.ok ? clampVerdict(result.value) : null, usage: result.usage };
 };
